@@ -20,9 +20,11 @@ DEV_HUB_RESOURCE_INSTANCE_NAME_INGRESS="${7:-IngressResourceDevHub_$version}"
 # Storage Class for the Resource Instance
 DEV_HUB_RESOURCE_INSTANCE_STORAGE_CLASS="${8:-gp2}"
 # Ingress Class for the Resource Instance
-DEV_HUB_RESOURCE_INSTANCE_INGRESS_CLASS="${9:-Nginx}"
+DEV_HUB_RESOURCE_INSTANCE_INGRESS_CLASS="${9:-traefik}"
 # Ingress Controller for the Resource Instance
-DEV_HUB_RESOURCE_INSTANCE_INGRESS_CONTROLLER="${10:-Nginx}"
+DEV_HUB_RESOURCE_INSTANCE_INGRESS_CONTROLLER="${10:-Traefik}"
+# Kubernetes secret file (must define the tibco-hub-secrets Secret), absolute or relative to the working directory
+DEV_HUB_SECRET_FILE="${11:-tibco-hub-secret.yaml}"
 
 
 echo "---------- Installing a The TIBCO Developer Hub  --------------------";
@@ -40,8 +42,15 @@ echo "----                      Storage Class: $DEV_HUB_RESOURCE_INSTANCE_STORAG
 echo "---- Resource Instance Name for Ingress: $DEV_HUB_RESOURCE_INSTANCE_NAME_INGRESS"
 echo "----                      Ingress Class: $DEV_HUB_RESOURCE_INSTANCE_INGRESS_CLASS"
 echo "----                 Ingress Controller: $DEV_HUB_RESOURCE_INSTANCE_INGRESS_CONTROLLER"
+echo "----                    Hub Secret File: $DEV_HUB_SECRET_FILE"
 
 echo "-------------------------------------------------------------------------"
+
+# Fail before any resources are created if the secret file is missing
+if [ ! -f "$DEV_HUB_SECRET_FILE" ]; then
+  echo "ERROR: TIBCO Hub secret file not found: $DEV_HUB_SECRET_FILE"
+  exit 1
+fi
 
 # Step 1] Validation of the environment
 # List Dataplanes
@@ -55,7 +64,7 @@ tibcop tplatform:validate --type=dataplane -n "$DP_NAME" -s "exists" --profile "
 # Step 2] Setup prerequisites
 # Create Resource Instances
 echo "Available Resources:"
-# tibcop tplatform:list-resources --profile "PM CP"
+# tibcop tplatform:list-resources --profile "<Your_CLI_Profile>"
 tibcop tplatform:list-resources --profile "$profile"
 
 echo "Creating resource for storage..."
@@ -74,7 +83,7 @@ echo "Storage Resource ID: $STORAGE_RESOURCE_ID"
 echo "Ingress Resource ID: $INGRESS_RESOURCE_ID"
 
 echo "Adding TIBCO Hub Secret..."
-kubectl apply -f tibco-hub-secret.yaml -n "$NAMESPACE"
+kubectl apply -f "$DEV_HUB_SECRET_FILE" -n "$NAMESPACE"
 
 # Step 3] Install TIBCO Hub
 # Install TIBCO Hub
@@ -106,7 +115,7 @@ sleep 30
 echo "Waiting for the developer hub to be up..."
 counter=0
 max_retry=120
-until tibcop tplatform:validate --type capability --dataplane-id="$DATAPLANE_ID" --id "$CAPABILITY_ID" --state "green" --profile "$profile" --debug
+until tibcop tplatform:validate --type capability --dataplane-id="$DATAPLANE_ID" --id "$CAPABILITY_ID" --state "green" --profile "$profile"
 do
    sleep 3
    [[ counter -eq $max_retry ]] && echo "Failed!" && exit 1
