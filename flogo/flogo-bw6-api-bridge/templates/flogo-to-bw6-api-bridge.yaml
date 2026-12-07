@@ -1,0 +1,174 @@
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+metadata:
+  name: flogo-to-bw6-api-bridge
+  title: Flogo to BW6 API Bridge
+  description: >-
+    Create a repository with scripts that generate a Flogo app and a BW6 app for an API from the catalog.
+    The Flogo app implements the API and calls the BW6 app, which implements the same API.
+  tags:
+    - flogo
+    - bw6
+    - better-together
+    - api-bridge
+    - openapi
+spec:
+  owner: group:default/flogo-bw6-api-bridge
+  type: service
+
+  parameters:
+    - title: Choose the API
+      required:
+        - api
+      properties:
+        api:
+          title: API
+          type: string
+          description: >-
+            The OpenAPI (Swagger) API to bridge, for example bridge-message-api. The bridge covers the GET, POST,
+            PUT, PATCH and DELETE operations of its first path that have a user field.
+          ui:field: EntityPicker
+          ui:autofocus: true
+          ui:options:
+            allowArbitraryValues: false
+            defaultKind: API
+            catalogFilter:
+              kind: API
+              spec.type: openapi
+
+    - title: Describe the bridge
+      required:
+        - name
+        - description
+        - owner
+      properties:
+        name:
+          title: Name
+          type: string
+          description: Unique name of the bridge component in the catalog
+          ui:field: EntityNamePicker
+        description:
+          title: Description
+          type: string
+          description: A description of the bridge
+          default: Flogo to BW6 bridge for an API
+        owner:
+          title: Owner
+          type: string
+          description: Owner of the component
+          ui:field: OwnerPicker
+          ui:options:
+            allowedKinds:
+              - Group
+        system:
+          title: System
+          type: string
+          description: System of the component (optional)
+          ui:field: EntityPicker
+          ui:options:
+            catalogFilter:
+              kind: System
+
+    - title: TIBCO Platform (optional)
+      description: >-
+        Settings for deploying the bridge with ./run-bridge.sh --deploy. They are written to bridge.conf in the
+        new repository, where you can also set them later.
+      properties:
+        tpProfile:
+          title: tibcop profile
+          type: string
+          description: The TIBCO Platform CLI (tibcop) profile to deploy with
+          pattern: '^[A-Za-z0-9_.-]*$'
+        tpDataplane:
+          title: Dataplane
+          type: string
+          description: The name of the dataplane to deploy the apps to
+          pattern: '^[A-Za-z0-9 _.-]*$'
+        namePrefix:
+          title: App name prefix
+          type: string
+          description: The apps are deployed as <prefix>-<app> on the path /<prefix>/<app>
+          default: fbbt
+          maxLength: 12
+          pattern: '^[a-z0-9]([a-z0-9-]*[a-z0-9])?$'
+
+    - title: Choose a location
+      required:
+        - repoUrl
+      properties:
+        repoUrl:
+          title: Repository Location
+          type: string
+          ui:field: RepoUrlPicker
+          ui:options:
+            allowedHosts:
+              - github.com
+
+  steps:
+    - id: fetch-api
+      name: Fetch the API
+      action: catalog:fetch
+      input:
+        entityRef: ${{ parameters.api }}
+        defaultKind: API
+
+    - id: template
+      name: Fetch Skeleton + Template
+      action: fetch:template
+      input:
+        url: ./skeleton
+        values:
+          name: ${{ parameters.name }}
+          description: ${{ parameters.description }}
+          owner: ${{ parameters.owner }}
+          system: ${{ parameters.system }}
+          destination: ${{ parameters.repoUrl | parseRepoUrl }}
+          api: ${{ parameters.api }}
+          apiFile: api/${{ parameters.api | parseEntityRef | pick('name') }}.${{ 'json' if ((steps['fetch-api'].output.entity.spec.definition or '{') | trim | first) == '{' else 'yaml' }}
+          templateTitle: Flogo to BW6 API Bridge
+          direction: flogo-to-bw6
+          directionTitle: Flogo to BW6
+          bridgeScript: bridge_flogo_bw.sh
+          flow: Caller -> Flogo app -> BW6 app -> "Hello Flogo" -> Flogo app -> Caller
+          tpProfile: ${{ parameters.tpProfile }}
+          tpDataplane: ${{ parameters.tpDataplane }}
+          namePrefix: ${{ parameters.namePrefix }}
+
+    - id: scripts
+      name: Fetch the bridge scripts
+      action: fetch:plain
+      input:
+        url: ./scripts
+
+    - id: write-api
+      name: Write the API definition
+      action: tibco:file:write
+      input:
+        filePath: api/${{ parameters.api | parseEntityRef | pick('name') }}.${{ 'json' if ((steps['fetch-api'].output.entity.spec.definition or '{') | trim | first) == '{' else 'yaml' }}
+        content: ${{ steps['fetch-api'].output.entity.spec.definition }}
+        overwrite: true
+
+    - id: publish
+      name: Publish
+      action: publish:github
+      input:
+        allowedHosts:
+          - github.com
+        description: ${{ parameters.description }}
+        repoUrl: ${{ parameters.repoUrl }}
+        defaultBranch: main
+
+    - id: register
+      name: Register
+      action: catalog:register
+      input:
+        repoContentsUrl: ${{ steps.publish.output.repoContentsUrl }}
+        catalogInfoPath: "/catalog-info.yaml"
+
+  output:
+    links:
+      - title: Repository
+        url: ${{ steps.publish.output.remoteUrl }}
+      - title: Open in catalog
+        icon: catalog
+        entityRef: ${{ steps.register.output.entityRef }}

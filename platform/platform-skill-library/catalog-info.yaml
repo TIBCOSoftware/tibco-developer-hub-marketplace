@@ -1,0 +1,45 @@
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: tibco-platform-skill-library
+  description: TIBCO Platform Skill Library
+spec:
+  type: organization
+  profile:
+    displayName: TIBCO Platform Skill Library
+  children: []
+---
+apiVersion: backstage.io/v1alpha1
+kind: Domain
+metadata:
+  name: tibco-platform-skill-library
+  description: Skills for AI agents that operate a TIBCO Platform Control Plane and its data planes
+spec:
+  owner: tibco-platform-skill-library
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: tibco-platform-skill-library
+  title: TIBCO Platform Skill Library
+  description: 'A library of Agent Skills that lets any AI coding agent (GitHub Copilot, Claude Code, OpenAI Codex, Cursor, Gemini CLI, Windsurf and others) inspect, provision, upgrade, observe, troubleshoot and tear down TIBCO Platform data planes and capabilities through the TIBCO Platform MCP servers, REST API and tibcop CLI, and answer product questions from the TIBCO Platform documentation.'
+  annotations:
+    backstage.io/techdocs-ref: dir:.
+  tags:
+    - tibco-platform
+    - artificial-intelligence
+    - coding-agents
+    - skills
+    - mcp
+    - platform-api
+    - cli
+  links:
+    - url: https://github.com/TIBCOSoftware/tibco-developer-hub-marketplace/tree/main/platform/platform-skill-library
+      title: Platform Skill Library source
+      icon: github
+    - url: https://agentskills.io
+      title: Agent Skills
+      icon: docs
+spec:
+  owner: tibco-platform-skill-library
+  domain: tibco-platform-skill-library

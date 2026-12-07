@@ -1,0 +1,41 @@
+apiVersion: backstage.io/v1alpha1
+kind: Location
+metadata:
+  name: flogo-bw6-api-bridge-locations
+  description: The Flogo and BW6 API Bridge templates and sample APIs
+spec:
+  targets:
+    - ./templates/flogo-to-bw6-api-bridge.yaml
+    - ./templates/bw6-to-flogo-api-bridge.yaml
+    - ./templates/flogo-bw6-api-bridge-scripts.yaml
+    - ./sample-apis/catalog-info.yaml
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: flogo-bw6-api-bridge
+  title: 'Flogo & BW6: Better Together'
+  description: >-
+    TIBCO Flogo and BW6, better together: templates that bridge an API between a Flogo app and a BW6 app, in both
+    directions, in a new repository or as scripts to copy, with sample APIs and documentation.
+  annotations:
+    backstage.io/techdocs-ref: dir:.
+  tags:
+    - flogo
+    - bw6
+    - better-together
+    - api-bridge
+    - openapi
+spec:
+  owner: group:default/flogo-bw6-api-bridge
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: flogo-bw6-api-bridge
+  description: 'Flogo & BW6: Better Together'
+spec:
+  type: organization
+  profile:
+    displayName: 'Flogo & BW6: Better Together'
+  children: []

@@ -1,0 +1,23 @@
+site_name: 'TIBCO Platform Skill Library'
+site_description: 'Agent Skills that let any AI agent operate TIBCO Platform through the MCP servers, REST API and tibcop CLI.'
+
+nav:
+  - Introduction: index.md
+  - Getting started: getting-started.md
+  - Connecting (MCP, API, CLI): connecting.md
+  - Using with your AI tool: ai-tools.md
+  - Example prompts: example-prompts.md
+  - Skills:
+      - Connect (MCP · API · CLI): skills/tibco-platform-connect.md
+      - Platform overview (start here): skills/tibco-platform-overview.md
+      - Platform documentation: skills/tibco-platform-docs.md
+      - Provision: skills/tibco-provision.md
+      - Upgrade: skills/tibco-upgrade.md
+      - Teardown: skills/tibco-teardown.md
+      - Observability: skills/tibco-observability.md
+      - Kubernetes inspect: skills/tibco-kubernetes-inspect.md
+      - Root cause analysis: skills/tibco-root-cause-analysis.md
+      - Deploy on-prem: skills/tibco-deploy-on-prem.md
+
+plugins:
+  - techdocs-core

@@ -1,0 +1,41 @@
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: bridge-message-api
+  title: Bridge Message API
+  description: >-
+    Sample API for the Flogo and BW6 API Bridge templates. POST /message with {"user": "..."} replies with
+    {"message": "Hello ..."}.
+  tags:
+    - flogo
+    - bw6
+    - api-bridge
+    - sample
+spec:
+  type: openapi
+  lifecycle: experimental
+  owner: group:default/flogo-bw6-api-bridge
+  system: flogo-bw6-api-bridge
+  definition:
+    $text: ./message-api.json
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: bridge-message-methods-api
+  title: Bridge Message Methods API
+  description: >-
+    Sample API for the Flogo and BW6 API Bridge templates with all five bridged HTTP methods on /message: GET and
+    DELETE take the user as a query parameter, POST, PUT and PATCH as a JSON body.
+  tags:
+    - flogo
+    - bw6
+    - api-bridge
+    - sample
+spec:
+  type: openapi
+  lifecycle: experimental
+  owner: group:default/flogo-bw6-api-bridge
+  system: flogo-bw6-api-bridge
+  definition:
+    $text: ./message-methods-api.json

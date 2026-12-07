@@ -1,0 +1,2135 @@
+{
+  "product_version": "1.22.0",
+  "generated_from": "tibco-platform-1-1-0",
+  "chapters": [
+    {
+      "seq": 1,
+      "slug": "data-governance",
+      "title": "Data Governance",
+      "summary": "TIBCO Control Plane is used as the signup, onboarding, authentication, administration, and management console.",
+      "filename": "01-data-governance.md",
+      "approx_tokens": 905,
+      "source_pages": [
+        "UserGuide/data-governance.htm"
+      ]
+    },
+    {
+      "seq": 2,
+      "slug": "release-notes-p1",
+      "title": "Release Notes (Part 1)",
+      "summary": "Subtopics",
+      "filename": "02-release-notes-p1.md",
+      "approx_tokens": 3767,
+      "source_pages": [
+        "Release-Notes/release-notes.htm",
+        "Release-Notes/new-features.htm",
+        "Release-Notes/migration-and-compatibility.htm",
+        "Release-Notes/changes-in-functionality.htm",
+        "Release-Notes/deprecated-and-removed-features.htm",
+        "Release-Notes/closed-issues.htm"
+      ]
+    },
+    {
+      "seq": 3,
+      "slug": "release-notes-p2",
+      "title": "Release Notes (Part 2)",
+      "summary": "Release Notes \u2014 continued (part 2).",
+      "filename": "03-release-notes-p2.md",
+      "approx_tokens": 5976,
+      "source_pages": [
+        "Release-Notes/known-issues.htm"
+      ]
+    },
+    {
+      "seq": 4,
+      "slug": "release-notes-p3",
+      "title": "Release Notes (Part 3)",
+      "summary": "Release Notes \u2014 continued (part 3).",
+      "filename": "04-release-notes-p3.md",
+      "approx_tokens": 16077,
+      "source_pages": [
+        "UserGuide/previous-versions-release-notes.htm"
+      ]
+    },
+    {
+      "seq": 5,
+      "slug": "tibco-control-plane-and-data-plane-overview",
+      "title": "TIBCO Control Plane and Data Plane Overview",
+      "summary": "TIBCO Control Plane brings together a range of capabilities to give you a unified experience.",
+      "filename": "05-tibco-control-plane-and-data-plane-overview.md",
+      "approx_tokens": 2737,
+      "source_pages": [
+        "UserGuide/overview.htm",
+        "UserGuide/terminology.htm",
+        "UserGuide/architecture-overview.htm"
+      ]
+    },
+    {
+      "seq": 6,
+      "slug": "requirements-and-prerequisites-p1",
+      "title": "Requirements and Prerequisites (Part 1)",
+      "summary": "Subtopics",
+      "filename": "06-requirements-and-prerequisites-p1.md",
+      "approx_tokens": 3648,
+      "source_pages": [
+        "Installation/requirements-and-prerequisites.htm",
+        "UserGuide/system-requirements.htm",
+        "Installation/prerequisites.htm",
+        "Installation/rbac-permissions.htm",
+        "Installation/control-plane-network-policies.htm"
+      ]
+    },
+    {
+      "seq": 7,
+      "slug": "requirements-and-prerequisites-p2",
+      "title": "Requirements and Prerequisites (Part 2)",
+      "summary": "Requirements and Prerequisites \u2014 continued (part 2).",
+      "filename": "07-requirements-and-prerequisites-p2.md",
+      "approx_tokens": 3371,
+      "source_pages": [
+        "UserGuide/preparing-a-kubernetes-cluster.htm",
+        "UserGuide/data-plane-rbacs.htm",
+        "UserGuide/creating-clusterrole-rolebinding.htm"
+      ]
+    },
+    {
+      "seq": 8,
+      "slug": "requirements-and-prerequisites-p3",
+      "title": "Requirements and Prerequisites (Part 3)",
+      "summary": "Requirements and Prerequisites \u2014 continued (part 3).",
+      "filename": "08-requirements-and-prerequisites-p3.md",
+      "approx_tokens": 3256,
+      "source_pages": [
+        "UserGuide/controlling-traffic-with-network-policies.htm",
+        "UserGuide/cluster-scoped-resources.htm",
+        "UserGuide/kyverno-policies.htm",
+        "Installation/port-requirements.htm"
+      ]
+    },
+    {
+      "seq": 9,
+      "slug": "installation-p1",
+      "title": "Installation (Part 1)",
+      "summary": "TIBCO Control Plane is available as self-hosted offering where you must manage all aspects including installation, infrastructure, storage,",
+      "filename": "09-installation-p1.md",
+      "approx_tokens": 3472,
+      "source_pages": [
+        "Installation/installation.htm",
+        "Installation/setting-up-cluster-for-control-plane.htm",
+        "Installation/aks-cluster-cp.htm",
+        "Installation/openshift-support.htm",
+        "Installation/validating-prerequisites-using-script.htm",
+        "Installation/deploying-control-plane-in-kubernetes.htm",
+        "Installation/helm-chart-version-matrix.htm",
+        "UserGuide/pushing-images-to-registry.htm"
+      ]
+    },
+    {
+      "seq": 10,
+      "slug": "installation-p2",
+      "title": "Installation (Part 2)",
+      "summary": "Installation \u2014 continued (part 2).",
+      "filename": "10-installation-p2.md",
+      "approx_tokens": 4375,
+      "source_pages": [
+        "Installation/configuration-reference.htm"
+      ]
+    },
+    {
+      "seq": 11,
+      "slug": "installation-p3",
+      "title": "Installation (Part 3)",
+      "summary": "Installation \u2014 continued (part 3).",
+      "filename": "11-installation-p3.md",
+      "approx_tokens": 4000,
+      "source_pages": [
+        "Installation/creating-secret.htm",
+        "Installation/installing-capability-charts.htm",
+        "Installation/installing-bw-chart.htm",
+        "Installation/installing-flogo-chart.htm",
+        "Installation/installing-devhub-chart.htm",
+        "Installation/installing-hawk-chart.htm",
+        "Installation/installing-messaging-chart.htm",
+        "Installation/installing-be-chart.htm",
+        "Installation/installation-by-using-platform-provisioner.htm",
+        "Installation/deploying-control-plane-vcluster.htm",
+        "Installation/uninstalling-tibco-control-plane.htm",
+        "Installation/uninstalling-capability-charts.htm"
+      ]
+    },
+    {
+      "seq": 12,
+      "slug": "installation-p4",
+      "title": "Installation (Part 4)",
+      "summary": "Installation \u2014 continued (part 4).",
+      "filename": "12-installation-p4.md",
+      "approx_tokens": 320,
+      "source_pages": [
+        "Installation/applying-a-hotfix.htm",
+        "Installation/air-gapped-installation.htm"
+      ]
+    },
+    {
+      "seq": 13,
+      "slug": "upgrades-p1",
+      "title": "Upgrades (Part 1)",
+      "summary": "The following topics provide more information about upgrading self-hosted TIBCO Control Plane , data plane, and capabilities.",
+      "filename": "13-upgrades-p1.md",
+      "approx_tokens": 3964,
+      "source_pages": [
+        "Installation/upgrades.htm",
+        "Installation/upgrading-tibco-control-plane.htm",
+        "Installation/upgrading-from-previous-version.htm",
+        "Installation/upgrading-from-earlier-version.htm",
+        "Installation/upgrading-capability-charts.htm",
+        "Installation/upgrading-bw-chart.htm",
+        "Installation/upgrading-flogo-chart.htm",
+        "Installation/upgrading-devhub-chart.htm",
+        "Installation/upgrading-messaging-chart.htm",
+        "Installation/upgrading-hawk-chart.htm"
+      ]
+    },
+    {
+      "seq": 14,
+      "slug": "upgrades-p2",
+      "title": "Upgrades (Part 2)",
+      "summary": "Upgrades \u2014 continued (part 2).",
+      "filename": "14-upgrades-p2.md",
+      "approx_tokens": 1846,
+      "source_pages": [
+        "Installation/upgrading-be-chart.htm",
+        "UserGuide/upgrading-infrastructur-components.htm",
+        "UserGuide/upgrading-a-capability.htm"
+      ]
+    },
+    {
+      "seq": 15,
+      "slug": "rollback",
+      "title": "Rollback",
+      "summary": "Subtopics",
+      "filename": "15-rollback.md",
+      "approx_tokens": 1068,
+      "source_pages": [
+        "Installation/rollback.htm",
+        "UserGuide/control-plane-rollback.htm",
+        "Installation/rollback-a-capability.htm"
+      ]
+    },
+    {
+      "seq": 16,
+      "slug": "getting-started-p1",
+      "title": "Getting Started (Part 1)",
+      "summary": "Refer the following topics to get started with TIBCO Control Plane .",
+      "filename": "16-getting-started-p1.md",
+      "approx_tokens": 3274,
+      "source_pages": [
+        "UserGuide/getting-started.htm",
+        "UserGuide/quick-start.htm",
+        "UserGuide/signing-in-to-control-plane.htm",
+        "UserGuide/resetting-forgotton-password-cp.htm",
+        "UserGuide/region-instances-for-tibco-control-plane.htm",
+        "UserGuide/whitelisting-requirements.htm"
+      ]
+    },
+    {
+      "seq": 17,
+      "slug": "getting-started-p2",
+      "title": "Getting Started (Part 2)",
+      "summary": "Getting Started \u2014 continued (part 2).",
+      "filename": "17-getting-started-p2.md",
+      "approx_tokens": 1398,
+      "source_pages": [
+        "UserGuide/viewing-home-page.htm",
+        "UserGuide/switching-between-regions.htm",
+        "UserGuide/downloading-tibco-platform-tools.htm"
+      ]
+    },
+    {
+      "seq": 18,
+      "slug": "tibco-control-plane-mcp-server-tech-preview",
+      "title": "TIBCO Control Plane MCP Server (Tech Preview)",
+      "summary": "MCP (Model Context Protocol) is an open-source standard for connecting AI applications to external systems.",
+      "filename": "18-tibco-control-plane-mcp-server-tech-preview.md",
+      "approx_tokens": 1871,
+      "source_pages": [
+        "UserGuide/mcp-server.htm"
+      ]
+    },
+    {
+      "seq": 19,
+      "slug": "tibco-enterprise-smart-system-agent-tessa-p1",
+      "title": "TIBCO Enterprise Smart System Agent (TESSA\u2122) (Part 1)",
+      "summary": "See the following topics to get familiar with TIBCO Enterprise Smart System Agent (TESSA\u2122) .",
+      "filename": "19-tibco-enterprise-smart-system-agent-tessa-p1.md",
+      "approx_tokens": 3090,
+      "source_pages": [
+        "TESSA/tessa.htm",
+        "TESSA/overview.htm",
+        "TESSA/architecture.htm",
+        "TESSA/key-capabilities.htm",
+        "TESSA/getting-started.htm"
+      ]
+    },
+    {
+      "seq": 20,
+      "slug": "tibco-enterprise-smart-system-agent-tessa-p2",
+      "title": "TIBCO Enterprise Smart System Agent (TESSA\u2122) (Part 2)",
+      "summary": "TIBCO Enterprise Smart System Agent (TESSA\u2122) \u2014 continued (part 2).",
+      "filename": "20-tibco-enterprise-smart-system-agent-tessa-p2.md",
+      "approx_tokens": 2861,
+      "source_pages": [
+        "TESSA/write-operations.htm",
+        "TESSA/settings-and-controls.htm"
+      ]
+    },
+    {
+      "seq": 21,
+      "slug": "tibco-enterprise-smart-system-agent-tessa-p3",
+      "title": "TIBCO Enterprise Smart System Agent (TESSA\u2122) (Part 3)",
+      "summary": "TIBCO Enterprise Smart System Agent (TESSA\u2122) \u2014 continued (part 3).",
+      "filename": "21-tibco-enterprise-smart-system-agent-tessa-p3.md",
+      "approx_tokens": 3682,
+      "source_pages": [
+        "TESSA/configure-amazon-bedrock.htm",
+        "TESSA/guardrails-and-safety.htm",
+        "TESSA/audit-history.htm"
+      ]
+    },
+    {
+      "seq": 22,
+      "slug": "tibco-enterprise-smart-system-agent-tessa-p4",
+      "title": "TIBCO Enterprise Smart System Agent (TESSA\u2122) (Part 4)",
+      "summary": "TIBCO Enterprise Smart System Agent (TESSA\u2122) \u2014 continued (part 4).",
+      "filename": "22-tibco-enterprise-smart-system-agent-tessa-p4.md",
+      "approx_tokens": 2130,
+      "source_pages": [
+        "TESSA/known-limitations.htm",
+        "TESSA/faqs.htm",
+        "TESSA/legal-disclaimer.htm"
+      ]
+    },
+    {
+      "seq": 23,
+      "slug": "tibco-platform-apis",
+      "title": "TIBCO Platform APIs",
+      "summary": "The TIBCO Platform APIs provides easy access to TIBCO Control Plane features, functions, and data.",
+      "filename": "23-tibco-platform-apis.md",
+      "approx_tokens": 162,
+      "source_pages": [
+        "UserGuide/tibco-platform-apis.htm"
+      ]
+    },
+    {
+      "seq": 24,
+      "slug": "tibco-mcp-hub-p1",
+      "title": "TIBCO\u00a0MCP Hub (Part 1)",
+      "summary": "See the following topics to get familiar with TIBCO MCP Hub.",
+      "filename": "24-tibco-mcp-hub-p1.md",
+      "approx_tokens": 976,
+      "source_pages": [
+        "MCPHub/mcp-hub.htm",
+        "MCPHub/MCP-Hub-Overview.htm"
+      ]
+    },
+    {
+      "seq": 25,
+      "slug": "tibco-mcp-hub-p2",
+      "title": "TIBCO\u00a0MCP Hub (Part 2)",
+      "summary": "TIBCO\u00a0MCP Hub \u2014 continued (part 2).",
+      "filename": "25-tibco-mcp-hub-p2.md",
+      "approx_tokens": 3144,
+      "source_pages": [
+        "Installation/installing-mcp-hub.htm",
+        "MCPHub/managing-gateways.htm"
+      ]
+    },
+    {
+      "seq": 26,
+      "slug": "tibco-mcp-hub-p3",
+      "title": "TIBCO\u00a0MCP Hub (Part 3)",
+      "summary": "TIBCO\u00a0MCP Hub \u2014 continued (part 3).",
+      "filename": "26-tibco-mcp-hub-p3.md",
+      "approx_tokens": 3599,
+      "source_pages": [
+        "MCPHub/deploying-mcp-gateway.htm",
+        "MCPHub/configuring-mcp-gateway.htm"
+      ]
+    },
+    {
+      "seq": 27,
+      "slug": "tibco-mcp-hub-p4",
+      "title": "TIBCO\u00a0MCP Hub (Part 4)",
+      "summary": "TIBCO\u00a0MCP Hub \u2014 continued (part 4).",
+      "filename": "27-tibco-mcp-hub-p4.md",
+      "approx_tokens": 3819,
+      "source_pages": [
+        "MCPHub/monitoring-mcp-gateway.htm",
+        "MCPHub/managing-mcp-server-tools-registry.htm",
+        "MCPHub/registering-an-mcp-server.htm"
+      ]
+    },
+    {
+      "seq": 28,
+      "slug": "tibco-mcp-hub-p5",
+      "title": "TIBCO\u00a0MCP Hub (Part 5)",
+      "summary": "TIBCO\u00a0MCP Hub \u2014 continued (part 5).",
+      "filename": "28-tibco-mcp-hub-p5.md",
+      "approx_tokens": 3096,
+      "source_pages": [
+        "MCPHub/browsing-the-MCP-registry.htm",
+        "MCPHub/creating-tools-from-openAPI.htm"
+      ]
+    },
+    {
+      "seq": 29,
+      "slug": "tibco-mcp-hub-p6",
+      "title": "TIBCO\u00a0MCP Hub (Part 6)",
+      "summary": "TIBCO\u00a0MCP Hub \u2014 continued (part 6).",
+      "filename": "29-tibco-mcp-hub-p6.md",
+      "approx_tokens": 3424,
+      "source_pages": [
+        "MCPHub/composing-virtual-servers.htm",
+        "MCPHub/composing-virtual-tools.htm"
+      ]
+    },
+    {
+      "seq": 30,
+      "slug": "tibco-mcp-hub-p7",
+      "title": "TIBCO\u00a0MCP Hub (Part 7)",
+      "summary": "TIBCO\u00a0MCP Hub \u2014 continued (part 7).",
+      "filename": "30-tibco-mcp-hub-p7.md",
+      "approx_tokens": 2950,
+      "source_pages": [
+        "MCPHub/testing-MCP-tools.htm",
+        "MCPHub/managing-prompts-and-resources.htm",
+        "MCPHub/plugins-and-governance.htm"
+      ]
+    },
+    {
+      "seq": 31,
+      "slug": "tibco-mcp-hub-p8",
+      "title": "TIBCO\u00a0MCP Hub (Part 8)",
+      "summary": "TIBCO\u00a0MCP Hub \u2014 continued (part 8).",
+      "filename": "31-tibco-mcp-hub-p8.md",
+      "approx_tokens": 2992,
+      "source_pages": [
+        "MCPHub/setting-up-plugins-and-governance.htm"
+      ]
+    },
+    {
+      "seq": 32,
+      "slug": "tibco-mcp-hub-p9",
+      "title": "TIBCO\u00a0MCP Hub (Part 9)",
+      "summary": "TIBCO\u00a0MCP Hub \u2014 continued (part 9).",
+      "filename": "32-tibco-mcp-hub-p9.md",
+      "approx_tokens": 3176,
+      "source_pages": [
+        "MCPHub/security-plugins.htm",
+        "MCPHub/data-transform-plugins.htm"
+      ]
+    },
+    {
+      "seq": 33,
+      "slug": "tibco-mcp-hub-p10",
+      "title": "TIBCO\u00a0MCP Hub (Part 10)",
+      "summary": "TIBCO\u00a0MCP Hub \u2014 continued (part 10).",
+      "filename": "33-tibco-mcp-hub-p10.md",
+      "approx_tokens": 3197,
+      "source_pages": [
+        "MCPHub/reliability-plugins.htm",
+        "MCPHub/privacy-and-compliance-plugins.htm",
+        "MCPHub/validation-plugins.htm"
+      ]
+    },
+    {
+      "seq": 34,
+      "slug": "tibco-mcp-hub-p11",
+      "title": "TIBCO\u00a0MCP Hub (Part 11)",
+      "summary": "TIBCO\u00a0MCP Hub \u2014 continued (part 11).",
+      "filename": "34-tibco-mcp-hub-p11.md",
+      "approx_tokens": 2134,
+      "source_pages": [
+        "MCPHub/observability-plugins.htm",
+        "MCPHub/encoding-and-format-plugins.htm",
+        "MCPHub/Auth-and-Request-Plugins.htm"
+      ]
+    },
+    {
+      "seq": 35,
+      "slug": "tibco-mcp-hub-p12",
+      "title": "TIBCO\u00a0MCP Hub (Part 12)",
+      "summary": "TIBCO\u00a0MCP Hub \u2014 continued (part 12).",
+      "filename": "35-tibco-mcp-hub-p12.md",
+      "approx_tokens": 2300,
+      "source_pages": [
+        "MCPHub/managing-gateway-access-tokens.htm"
+      ]
+    },
+    {
+      "seq": 36,
+      "slug": "tibco-mcp-hub-p13",
+      "title": "TIBCO\u00a0MCP Hub (Part 13)",
+      "summary": "TIBCO\u00a0MCP Hub \u2014 continued (part 13).",
+      "filename": "36-tibco-mcp-hub-p13.md",
+      "approx_tokens": 2521,
+      "source_pages": [
+        "MCPHub/troubleshooting-MCP-hub.htm"
+      ]
+    },
+    {
+      "seq": 37,
+      "slug": "tibco-platform-cli-p1",
+      "title": "TIBCO Platform CLI (Part 1)",
+      "summary": "TIBCO Platform CLI is a command-line tool to interact with TIBCO Control Plane from command-line.",
+      "filename": "37-tibco-platform-cli-p1.md",
+      "approx_tokens": 3554,
+      "source_pages": [
+        "UserGuide/tibco-platform-cli-overview.htm",
+        "CLI/platform-cli-installation.htm",
+        "CLI/cli-compatibility-matrix.htm",
+        "CLI/platform-cli-concepts.htm",
+        "CLI/command-format.htm",
+        "CLI/using-interactive-mode.htm",
+        "CLI/authentication.htm",
+        "CLI/platform-cli-reference.htm"
+      ]
+    },
+    {
+      "seq": 38,
+      "slug": "tibco-platform-cli-p2",
+      "title": "TIBCO Platform CLI (Part 2)",
+      "summary": "TIBCO Platform CLI \u2014 continued (part 2).",
+      "filename": "38-tibco-platform-cli-p2.md",
+      "approx_tokens": 1577,
+      "source_pages": [
+        "CLI/base-commands.htm"
+      ]
+    },
+    {
+      "seq": 39,
+      "slug": "tibco-platform-cli-p3",
+      "title": "TIBCO Platform CLI (Part 3)",
+      "summary": "TIBCO Platform CLI \u2014 continued (part 3).",
+      "filename": "39-tibco-platform-cli-p3.md",
+      "approx_tokens": 5035,
+      "source_pages": [
+        "CLI/plugin-commands.htm"
+      ]
+    },
+    {
+      "seq": 40,
+      "slug": "tibco-platform-cli-p4",
+      "title": "TIBCO Platform CLI (Part 4)",
+      "summary": "TIBCO Platform CLI \u2014 continued (part 4).",
+      "filename": "40-tibco-platform-cli-p4.md",
+      "approx_tokens": 754,
+      "source_pages": [
+        "CLI/dev-hub-plugin-commands.htm"
+      ]
+    },
+    {
+      "seq": 41,
+      "slug": "tibco-platform-cli-p5",
+      "title": "TIBCO Platform CLI (Part 5)",
+      "summary": "TIBCO Platform CLI \u2014 continued (part 5).",
+      "filename": "41-tibco-platform-cli-p5.md",
+      "approx_tokens": 8753,
+      "source_pages": [
+        "CLI/tibco-bwce-commands.htm"
+      ]
+    },
+    {
+      "seq": 42,
+      "slug": "tibco-platform-cli-p6",
+      "title": "TIBCO Platform CLI (Part 6)",
+      "summary": "TIBCO Platform CLI \u2014 continued (part 6).",
+      "filename": "42-tibco-platform-cli-p6.md",
+      "approx_tokens": 8773,
+      "source_pages": [
+        "CLI/bw5ce-commands.htm"
+      ]
+    },
+    {
+      "seq": 43,
+      "slug": "tibco-platform-cli-p7",
+      "title": "TIBCO Platform CLI (Part 7)",
+      "summary": "TIBCO Platform CLI \u2014 continued (part 7).",
+      "filename": "43-tibco-platform-cli-p7.md",
+      "approx_tokens": 6209,
+      "source_pages": [
+        "CLI/flogo-cli-commands-reference.htm"
+      ]
+    },
+    {
+      "seq": 44,
+      "slug": "tibco-platform-cli-p8",
+      "title": "TIBCO Platform CLI (Part 8)",
+      "summary": "TIBCO Platform CLI \u2014 continued (part 8).",
+      "filename": "44-tibco-platform-cli-p8.md",
+      "approx_tokens": 133,
+      "source_pages": [
+        "CLI/uninstalling-platform-cli.htm"
+      ]
+    },
+    {
+      "seq": 45,
+      "slug": "user-management-p1",
+      "title": "User Management (Part 1)",
+      "summary": "In TIBCO Control Plane User Management, you can manage the access of individual users, IdP Groups of users, and Teams to data planes, capabi",
+      "filename": "45-user-management-p1.md",
+      "approx_tokens": 3592,
+      "source_pages": [
+        "UserGuide/user-management.htm",
+        "UserGuide/users.htm",
+        "UserGuide/groups.htm",
+        "UserGuide/managing-teams.htm",
+        "UserGuide/updating-permissions.htm"
+      ]
+    },
+    {
+      "seq": 46,
+      "slug": "user-management-p2",
+      "title": "User Management (Part 2)",
+      "summary": "User Management \u2014 continued (part 2).",
+      "filename": "46-user-management-p2.md",
+      "approx_tokens": 3224,
+      "source_pages": [
+        "UserGuide/permissions.htm",
+        "UserGuide/configuring-single-sign-on.htm"
+      ]
+    },
+    {
+      "seq": 47,
+      "slug": "setting-up-kubernetes-infrastructure",
+      "title": "Setting up Kubernetes Infrastructure",
+      "summary": "In TIBCO Control Plane , Kubernetes data plane is a logical group of TIBCO capabilities, applications, and third-party supporting tools runn",
+      "filename": "47-setting-up-kubernetes-infrastructure.md",
+      "approx_tokens": 1056,
+      "source_pages": [
+        "UserGuide/setting-up-kubernetes-infrastructure.htm",
+        "UserGuide/setting-up-kubernetes-cluster-on-eks.htm",
+        "UserGuide/setting-up-kubernetes-cluster-on-azure-aks.htm",
+        "Installation/setting-up-cluster-gke.htm"
+      ]
+    },
+    {
+      "seq": 48,
+      "slug": "registering-a-data-plane-p1",
+      "title": "Registering a Data Plane (Part 1)",
+      "summary": "You need to register your Kubernetes namespace as a data plane before you start using the different capabilities provided by TIBCO Control Plane .",
+      "filename": "48-registering-a-data-plane-p1.md",
+      "approx_tokens": 3740,
+      "source_pages": [
+        "UserGuide/registering-a-data-plane.htm",
+        "UserGuide/registering-an-existing-kubernetes-cluster.htm"
+      ]
+    },
+    {
+      "seq": 49,
+      "slug": "registering-a-data-plane-p2",
+      "title": "Registering a Data Plane (Part 2)",
+      "summary": "Registering a Data Plane \u2014 continued (part 2).",
+      "filename": "49-registering-a-data-plane-p2.md",
+      "approx_tokens": 1495,
+      "source_pages": [
+        "UserGuide/using-custom-certificate.htm",
+        "UserGuide/updating-custom-certificate.htm"
+      ]
+    },
+    {
+      "seq": 50,
+      "slug": "managing-data-planes-p1",
+      "title": "Managing Data Planes (Part 1)",
+      "summary": "After you have registered data planes, you can view data plane details, add or remove resources, provision capabilities, delete data plane,",
+      "filename": "50-managing-data-planes-p1.md",
+      "approx_tokens": 3885,
+      "source_pages": [
+        "UserGuide/managing-data-planes.htm",
+        "UserGuide/viewing-data-plane-configuration.htm",
+        "UserGuide/deleting-data-planes.htm",
+        "UserGuide/using-tags.htm",
+        "UserGuide/updating-proxy-configuration.htm",
+        "UserGuide/updating-custom-cert-secret.htm",
+        "UserGuide/updating-data-plane-connectivity-configuration.htm",
+        "UserGuide/configuring-tls-tunnel-destination.htm"
+      ]
+    },
+    {
+      "seq": 51,
+      "slug": "managing-data-planes-p2",
+      "title": "Managing Data Planes (Part 2)",
+      "summary": "Managing Data Planes \u2014 continued (part 2).",
+      "filename": "51-managing-data-planes-p2.md",
+      "approx_tokens": 3795,
+      "source_pages": [
+        "UserGuide/configuring-custom-helm-repo.htm",
+        "UserGuide/refreshing-infra-components.htm",
+        "UserGuide/configuring-activation-server-url.htm",
+        "UserGuide/customizing-recipe-configuration.htm"
+      ]
+    },
+    {
+      "seq": 52,
+      "slug": "managing-resources",
+      "title": "Managing Resources",
+      "summary": "In TIBCO Control Plane , resources are configurations that are shared among Infrastructure Components, Capabilities, and applications of capabilities.",
+      "filename": "52-managing-resources.md",
+      "approx_tokens": 2922,
+      "source_pages": [
+        "UserGuide/managing-resources.htm",
+        "UserGuide/file-storage.htm",
+        "UserGuide/route-resource.htm",
+        "UserGuide/ingress-controller.htm",
+        "UserGuide/api-gateway.htm",
+        "UserGuide/exposing-apps-with-ingress-controller.htm",
+        "UserGuide/configuring-ingress-controller-for-distributed-tracing.htm",
+        "UserGuide/configuring-traefik-tracing.htm",
+        "UserGuide/database-resource.htm",
+        "UserGuide/managing-namespaces.htm"
+      ]
+    },
+    {
+      "seq": 53,
+      "slug": "managing-oauth-access-tokens",
+      "title": "Managing OAuth Access Tokens",
+      "summary": "Manually generated access tokens are revocable, bearer security tokens that allow access to specific resources.",
+      "filename": "53-managing-oauth-access-tokens.md",
+      "approx_tokens": 765,
+      "source_pages": [
+        "UserGuide/managing-oauth-access-tokens.htm",
+        "UserGuide/generating-access-tokens.htm",
+        "UserGuide/revoking-access-tokens.htm",
+        "UserGuide/register-oauth-client.htm"
+      ]
+    },
+    {
+      "seq": 54,
+      "slug": "managing-capabilities",
+      "title": "Managing Capabilities",
+      "summary": "The following topics cover provisioning and managing capabilities provided by TIBCO Control Plane .",
+      "filename": "54-managing-capabilities.md",
+      "approx_tokens": 3216,
+      "source_pages": [
+        "UserGuide/managing-capabilities.htm",
+        "UserGuide/provisioning-a-capability.htm",
+        "UserGuide/refreshing-a-capability.htm",
+        "activespaces/tibco-activespaces.htm",
+        "activespaces/provisioning-tibco-activespaces.htm",
+        "activespaces/activespaces-estate.htm",
+        "activespaces/activespaces-capability-ui.htm",
+        "UserGuide/provision-infra-mcp-server.htm"
+      ]
+    },
+    {
+      "seq": 55,
+      "slug": "monitoring-p1",
+      "title": "Monitoring (Part 1)",
+      "summary": "TIBCO Control Plane uses the Monitor Agent to monitor data planes, capabilities, applications, and infrastructure components.",
+      "filename": "55-monitoring-p1.md",
+      "approx_tokens": 4051,
+      "source_pages": [
+        "UserGuide/monitoring.htm",
+        "UserGuide/viewing-application-status.htm",
+        "UserGuide/infrastructure-components.htm",
+        "UserGuide/alerts-and-notifications.htm",
+        "UserGuide/configuring-alerts.htm",
+        "UserGuide/configuring-webhook-receiver.htm"
+      ]
+    },
+    {
+      "seq": 56,
+      "slug": "monitoring-p2",
+      "title": "Monitoring (Part 2)",
+      "summary": "Monitoring \u2014 continued (part 2).",
+      "filename": "56-monitoring-p2.md",
+      "approx_tokens": 474,
+      "source_pages": [
+        "UserGuide/alerts-audit-trail.htm"
+      ]
+    },
+    {
+      "seq": 57,
+      "slug": "observability-in-tibco-control-plane-p1",
+      "title": "Observability in TIBCO Control Plane (Part 1)",
+      "summary": "You can use the TIBCO Control Plane observability capability to debug and troubleshoot issues in your cloud infrastructure by using telemetr",
+      "filename": "57-observability-in-tibco-control-plane-p1.md",
+      "approx_tokens": 2168,
+      "source_pages": [
+        "UserGuide/observability-in-tibco-platform.htm",
+        "UserGuide/configuring-observability-global-resource.htm",
+        "UserGuide/preparing-metrics-server.htm"
+      ]
+    },
+    {
+      "seq": 58,
+      "slug": "observability-in-tibco-control-plane-p2",
+      "title": "Observability in TIBCO Control Plane (Part 2)",
+      "summary": "Observability in TIBCO Control Plane \u2014 continued (part 2).",
+      "filename": "58-observability-in-tibco-control-plane-p2.md",
+      "approx_tokens": 2540,
+      "source_pages": [
+        "UserGuide/preparing-logs-and-traces-servers.htm"
+      ]
+    },
+    {
+      "seq": 59,
+      "slug": "observability-in-tibco-control-plane-p3",
+      "title": "Observability in TIBCO Control Plane (Part 3)",
+      "summary": "Observability in TIBCO Control Plane \u2014 continued (part 3).",
+      "filename": "59-observability-in-tibco-control-plane-p3.md",
+      "approx_tokens": 1826,
+      "source_pages": [
+        "UserGuide/jaeger-opensearch-index-template.htm"
+      ]
+    },
+    {
+      "seq": 60,
+      "slug": "observability-in-tibco-control-plane-p4",
+      "title": "Observability in TIBCO Control Plane (Part 4)",
+      "summary": "Observability in TIBCO Control Plane \u2014 continued (part 4).",
+      "filename": "60-observability-in-tibco-control-plane-p4.md",
+      "approx_tokens": 4127,
+      "source_pages": [
+        "UserGuide/observability-resource.htm"
+      ]
+    },
+    {
+      "seq": 61,
+      "slug": "observability-in-tibco-control-plane-p5",
+      "title": "Observability in TIBCO Control Plane (Part 5)",
+      "summary": "Observability in TIBCO Control Plane \u2014 continued (part 5).",
+      "filename": "61-observability-in-tibco-control-plane-p5.md",
+      "approx_tokens": 3693,
+      "source_pages": [
+        "UserGuide/viewing-observability-dashboard.htm",
+        "UserGuide/customize-observability-dashboard.htm",
+        "UserGuide/observability-filters.htm",
+        "UserGuide/adding-multiple-dashboards.htm",
+        "UserGuide/observability-dashboard-cards.htm",
+        "UserGuide/application-instances.htm",
+        "UserGuide/application-request-counts.htm",
+        "UserGuide/application-cpu-utilization.htm"
+      ]
+    },
+    {
+      "seq": 62,
+      "slug": "observability-in-tibco-control-plane-p6",
+      "title": "Observability in TIBCO Control Plane (Part 6)",
+      "summary": "Observability in TIBCO Control Plane \u2014 continued (part 6).",
+      "filename": "62-observability-in-tibco-control-plane-p6.md",
+      "approx_tokens": 4004,
+      "source_pages": [
+        "UserGuide/application-memory-usage.htm",
+        "UserGuide/ems-server-messages.htm",
+        "UserGuide/ems-cpu-usage.htm",
+        "UserGuide/ems-memory-usage.htm",
+        "UserGuide/ems-health.htm",
+        "UserGuide/bw5-application-instances.htm",
+        "UserGuide/bw5-request-count.htm",
+        "UserGuide/bw5-cpu-utilization.htm",
+        "UserGuide/bw5-memory-usage.htm",
+        "UserGuide/history-logs.htm"
+      ]
+    },
+    {
+      "seq": 63,
+      "slug": "observability-in-tibco-control-plane-p7",
+      "title": "Observability in TIBCO Control Plane (Part 7)",
+      "summary": "Observability in TIBCO Control Plane \u2014 continued (part 7).",
+      "filename": "63-observability-in-tibco-control-plane-p7.md",
+      "approx_tokens": 2941,
+      "source_pages": [
+        "UserGuide/audit-history.htm",
+        "UserGuide/business-process.htm",
+        "UserGuide/promql-card.htm",
+        "UserGuide/analyzing-logs-and-traces.htm",
+        "UserGuide/downloading-application-logs.htm",
+        "UserGuide/viewing-traces-for-bare-metal.htm"
+      ]
+    },
+    {
+      "seq": 64,
+      "slug": "tibco-platform-console-p1",
+      "title": "TIBCO Platform Console (Part 1)",
+      "summary": "TIBCO Platform Console is used to manage subscription of TIBCO Control Plane .",
+      "filename": "64-tibco-platform-console-p1.md",
+      "approx_tokens": 3997,
+      "source_pages": [
+        "Administration/administration.htm",
+        "Administration/signing-to-platform-console.htm",
+        "Administration/resetting-forgoton-password.htm",
+        "Administration/home-page.htm",
+        "Administration/provisioning-a-subscription.htm",
+        "Administration/Provisioning-subscription-via-Editor.htm",
+        "Administration/Provisioning-subscription-via-Wizard.htm",
+        "Administration/managing-subscription.htm",
+        "Administration/viewing-subscription.htm",
+        "Administration/updating-subscription.htm",
+        "Administration/filter-a-subscription.htm",
+        "Administration/disable-subscription.htm",
+        "Administration/view-logs.htm",
+        "Administration/deleting-subscription.htm",
+        "Administration/User-Management.htm",
+        "Administration/Managing-Users.htm"
+      ]
+    },
+    {
+      "seq": 65,
+      "slug": "tibco-platform-console-p2",
+      "title": "TIBCO Platform Console (Part 2)",
+      "summary": "TIBCO Platform Console \u2014 continued (part 2).",
+      "filename": "65-tibco-platform-console-p2.md",
+      "approx_tokens": 3849,
+      "source_pages": [
+        "Administration/managing-groups.htm",
+        "Administration/tibco-platform-console-permissions.htm",
+        "Administration/updating-tibco-platform-console-permissions.htm",
+        "Administration/configure-idp.htm",
+        "Administration/bookmarking-url.htm"
+      ]
+    },
+    {
+      "seq": 66,
+      "slug": "tibco-platform-console-p3",
+      "title": "TIBCO Platform Console (Part 3)",
+      "summary": "TIBCO Platform Console \u2014 continued (part 3).",
+      "filename": "66-tibco-platform-console-p3.md",
+      "approx_tokens": 3600,
+      "source_pages": [
+        "Administration/uninstalling-default-idp.htm",
+        "Administration/configuring-email-server.htm",
+        "UserGuide/graph-api-configuration.htm",
+        "UserGuide/maintenance-mode.htm"
+      ]
+    },
+    {
+      "seq": 67,
+      "slug": "security-guide",
+      "title": "Security Guide",
+      "summary": "This section describes security features of TIBCO Control Plane and is intended to help you configure and deploy it from a security viewpoint.",
+      "filename": "67-security-guide.md",
+      "approx_tokens": 1669,
+      "source_pages": [
+        "UserGuide/security-guide.htm",
+        "UserGuide/product-connectivity.htm",
+        "UserGuide/upgrade-third-party-components.htm",
+        "UserGuide/post-install-activities.htm",
+        "UserGuide/other-considerations.htm",
+        "UserGuide/configure-security-options.htm"
+      ]
+    },
+    {
+      "seq": 68,
+      "slug": "disaster-recovery-p1",
+      "title": "Disaster Recovery (Part 1)",
+      "summary": "Subtopics",
+      "filename": "68-disaster-recovery-p1.md",
+      "approx_tokens": 3994,
+      "source_pages": [
+        "UserGuide/disaster-recovery.htm",
+        "Installation/disaster-recovery-hosted-cp.htm",
+        "Installation/disaster-recovery-hosted-cp-azure.htm"
+      ]
+    },
+    {
+      "seq": 69,
+      "slug": "disaster-recovery-p2",
+      "title": "Disaster Recovery (Part 2)",
+      "summary": "Disaster Recovery \u2014 continued (part 2).",
+      "filename": "69-disaster-recovery-p2.md",
+      "approx_tokens": 2106,
+      "source_pages": [
+        "Installation/disaster-recovery-data-plane.htm",
+        "Installation/disaster-recovery-data-plane-azure.htm"
+      ]
+    },
+    {
+      "seq": 70,
+      "slug": "tibco-documentation-and-support-services",
+      "title": "TIBCO Documentation and Support Services",
+      "summary": "For information about this product, you can read the documentation, contact TIBCO Support, and join TIBCO Community.",
+      "filename": "70-tibco-documentation-and-support-services.md",
+      "approx_tokens": 452,
+      "source_pages": [
+        "_templates/TIBCO-Documentation-and-Support-Services.htm"
+      ]
+    },
+    {
+      "seq": 71,
+      "slug": "legal-notices-p1",
+      "title": "Legal Notices (Part 1)",
+      "summary": "Legal notices for TIBCO Control Plane are available at the following links: - License Agreement - License Agreement Self-hosted TIBCO Contro",
+      "filename": "71-legal-notices-p1.md",
+      "approx_tokens": 52,
+      "source_pages": [
+        "UserGuide/legal-notices.htm"
+      ]
+    },
+    {
+      "seq": 72,
+      "slug": "legal-notices-p2",
+      "title": "Legal Notices (Part 2)",
+      "summary": "Legal Notices \u2014 continued (part 2).",
+      "filename": "72-legal-notices-p2.md",
+      "approx_tokens": 9472,
+      "source_pages": [
+        "UserGuide/analyze-container-images-licenses.htm"
+      ]
+    },
+    {
+      "seq": 73,
+      "slug": "legal-notices-p3",
+      "title": "Legal Notices (Part 3)",
+      "summary": "Legal Notices \u2014 continued (part 3).",
+      "filename": "73-legal-notices-p3.md",
+      "approx_tokens": 916,
+      "source_pages": [
+        "_templates/Legal-and-Third-Party-Notices.htm"
+      ]
+    },
+    {
+      "seq": 74,
+      "slug": "bwce-provisioning-tibco-businessworks6-containers-",
+      "title": "BW6: Provisioning TIBCO\u00a0BusinessWorks6 (Containers) Capability",
+      "summary": "You can provision the TIBCO BusinessWorks\u2122 6 (Containers) capability from TIBCO Control Plane .",
+      "filename": "74-bwce-provisioning-tibco-businessworks6-containers-.md",
+      "approx_tokens": 1632,
+      "source_pages": [
+        "Subsystems/bwce-capability/bwce-user-guide/provisioning-tibco-businessworks-container-edition.htm",
+        "Subsystems/bwce-capability/bwce-user-guide/updating-bw6ce-configuration.htm"
+      ]
+    },
+    {
+      "seq": 75,
+      "slug": "bwce-how-to-use-local-license-file-for-bw6-contain",
+      "title": "BW6: How to use local license file for BW6 (Containers) Apps running in Platform",
+      "summary": "Procedure - Create a local license file.",
+      "filename": "75-bwce-how-to-use-local-license-file-for-bw6-contain.md",
+      "approx_tokens": 271,
+      "source_pages": [
+        "Subsystems/bwce-capability/bwce-user-guide/activation-license-file-bwce.htm"
+      ]
+    },
+    {
+      "seq": 76,
+      "slug": "bwce-app-details-page",
+      "title": "BW6: App Details Page",
+      "summary": "The App Details page displays information about a TIBCO BusinessWorks6 (Containers) app.",
+      "filename": "76-bwce-app-details-page.md",
+      "approx_tokens": 1046,
+      "source_pages": [
+        "Subsystems/bwce-capability/bwce-user-guide/app-details-page.htm"
+      ]
+    },
+    {
+      "seq": 77,
+      "slug": "bwce-tibco-businessworks6-containers-capabilities-",
+      "title": "BW6: TIBCO\u00a0BusinessWorks6 (Containers) Capabilities Page",
+      "summary": "The TIBCO BusinessWorks6 (Containers) capabilities page displays information about the App Builds , Available TIBCO Software & Plugins On Th",
+      "filename": "77-bwce-tibco-businessworks6-containers-capabilities-.md",
+      "approx_tokens": 1234,
+      "source_pages": [
+        "Subsystems/bwce-capability/bwce-user-guide/bwce-capabilities-page.htm"
+      ]
+    },
+    {
+      "seq": 78,
+      "slug": "bwce-managing-tibco-businessworks6-containers-appl-p1",
+      "title": "BW6: Managing TIBCO\u00a0BusinessWorks6 (Containers) applications (Part 1)",
+      "summary": "The following topics describe how to manage the provisioned TIBCO BusinessWorks\u2122 6 (Containers) applications from the Web UI.",
+      "filename": "78-bwce-managing-tibco-businessworks6-containers-appl-p1.md",
+      "approx_tokens": 3789,
+      "source_pages": [
+        "Subsystems/bwce-capability/bwce-user-guide/managing-bwce-applications.htm",
+        "Subsystems/bwce-capability/bwce-user-guide/provisioning-bwce-capability-plugins.htm",
+        "Subsystems/bwce-capability/bwce-user-guide/creating-deploying-new-app-builds.htm",
+        "Subsystems/bwce-capability/bwce-user-guide/deploying-app-build.htm",
+        "Subsystems/bwce-capability/bwce-user-guide/deploying-app-build-bw-provisioner.htm",
+        "Subsystems/bwce-capability/bwce-user-guide/deploying-app-build-helm-charts.htm",
+        "Subsystems/bwce-capability/bwce-user-guide/deploying-app-outside-data-plane-namespace.htm",
+        "Subsystems/bwce-capability/bwce-user-guide/supplementing-plugins.htm",
+        "Subsystems/bwce-capability/bwce-user-guide/using-custom-plugins.htm",
+        "Subsystems/bwce-capability/bwce-user-guide/using-custom-drivers.htm",
+        "Subsystems/bwce-capability/bwce-user-guide/supplementing-drivers.htm"
+      ]
+    },
+    {
+      "seq": 79,
+      "slug": "bwce-managing-tibco-businessworks6-containers-appl-p2",
+      "title": "BW6: Managing TIBCO\u00a0BusinessWorks6 (Containers) applications (Part 2)",
+      "summary": "BW6: Managing TIBCO\u00a0BusinessWorks6 (Containers) applications \u2014 continued (part 2).",
+      "filename": "79-bwce-managing-tibco-businessworks6-containers-appl-p2.md",
+      "approx_tokens": 2929,
+      "source_pages": [
+        "Subsystems/bwce-capability/bwce-user-guide/configuring-app-variables.htm",
+        "Subsystems/bwce-capability/bwce-user-guide/configuring-resource-configurations.htm",
+        "Subsystems/bwce-capability/bwce-user-guide/upgrading-bwce-application.htm",
+        "Subsystems/bwce-capability/bwce-user-guide/upgrading-bwce-plug-ins-version.htm"
+      ]
+    },
+    {
+      "seq": 80,
+      "slug": "bwce-monitoring-tibco-businessworks6-containers-ap",
+      "title": "BW6: Monitoring TIBCO\u00a0BusinessWorks6 (Containers) applications",
+      "summary": "The following topics describe how to view and monitor the provisioned TIBCO BusinessWorks6 (Containers) applications from the Web UI.",
+      "filename": "80-bwce-monitoring-tibco-businessworks6-containers-ap.md",
+      "approx_tokens": 3174,
+      "source_pages": [
+        "Subsystems/bwce-capability/bwce-user-guide/monitoring-bwce-applications.htm",
+        "Subsystems/bwce-capability/bwce-user-guide/viewing-implementation-process.htm",
+        "Subsystems/bwce-capability/bwce-user-guide/viewing-app-endpoints.htm",
+        "Subsystems/bwce-capability/bwce-user-guide/viewing-monitoring-details.htm",
+        "Subsystems/bwce-capability/bwce-user-guide/monitoring-bwce-apps.htm",
+        "Subsystems/bwce-capability/bwce-user-guide/viewing-env-controls.htm",
+        "Subsystems/bwce-capability/bwce-user-guide/viewing-execution-history.htm",
+        "Subsystems/bwce-capability/bwce-user-guide/viewing-logs.htm",
+        "Subsystems/bwce-capability/bwce-user-guide/viewing-traces.htm",
+        "Subsystems/bwce-capability/bwce-user-guide/viewing-helm-configuration.htm"
+      ]
+    },
+    {
+      "seq": 81,
+      "slug": "bwce-connecting-the-tibco-enterprise-message-servi",
+      "title": "BW6: Connecting the TIBCO\u00a0Enterprise Message Service capability",
+      "summary": "To connect to the TIBCO Enterprise Message Service\u2122 capability, ensure that you have provisioned EMS capability in your data plane.",
+      "filename": "81-bwce-connecting-the-tibco-enterprise-message-servi.md",
+      "approx_tokens": 337,
+      "source_pages": [
+        "Subsystems/bwce-capability/bwce-user-guide/connecting-ems-in-bwce.htm"
+      ]
+    },
+    {
+      "seq": 82,
+      "slug": "bwce-connecting-control-plane-with-tibco-business-",
+      "title": "BW6: Connecting Control Plane with TIBCO Business Studio for BusinessWorks",
+      "summary": "To connect control plane with TIBCO Business Studio for BusinessWorks , follow the steps below: Procedure - In TIBCO Business Studio for Bus",
+      "filename": "82-bwce-connecting-control-plane-with-tibco-business-.md",
+      "approx_tokens": 234,
+      "source_pages": [
+        "Subsystems/bwce-capability/bwce-user-guide/connecting-control-plane-studio.htm"
+      ]
+    },
+    {
+      "seq": 83,
+      "slug": "bwce-configuring-tibco-developer-hub",
+      "title": "BW6: Configuring TIBCO\u00a0Developer Hub",
+      "summary": "TIBCO Developer\u00ae Hub is the Developer Portal.",
+      "filename": "83-bwce-configuring-tibco-developer-hub.md",
+      "approx_tokens": 688,
+      "source_pages": [
+        "Subsystems/bwce-capability/bwce-user-guide/developer-hub.htm"
+      ]
+    },
+    {
+      "seq": 84,
+      "slug": "bwce-building-and-deploying-tibco-businessworks6-c",
+      "title": "BW6: Building and Deploying TIBCO\u00a0BusinessWorks6 (Containers) Applications",
+      "summary": "You can build and deploy TIBCO BusinessWorks6 (Containers) applications in TIBCO Business Studio for BusinessWorks to data plane using the deploy maven goal.",
+      "filename": "84-bwce-building-and-deploying-tibco-businessworks6-c.md",
+      "approx_tokens": 1413,
+      "source_pages": [
+        "Subsystems/bwce-capability/bwce-user-guide/building-deploying-applications-on-bwce-maven.htm"
+      ]
+    },
+    {
+      "seq": 85,
+      "slug": "bwce-deploying-tibco-businessworks6-containers-app",
+      "title": "BW6: Deploying TIBCO\u00a0BusinessWorks6 (Containers) applications using Push to Platform",
+      "summary": "You can deploy TIBCO BusinessWorks6 (Containers) applications in TIBCO Business Studio for BusinessWorks to the data plane using the Push to Platform option.",
+      "filename": "85-bwce-deploying-tibco-businessworks6-containers-app.md",
+      "approx_tokens": 717,
+      "source_pages": [
+        "Subsystems/bwce-capability/bwce-user-guide/deploying-bwce-applications-push-command.htm"
+      ]
+    },
+    {
+      "seq": 86,
+      "slug": "bwce-generating-the-manifest-json-file-using-the-b",
+      "title": "BW6: Generating the manifest.json file using the bwdesign Utility",
+      "summary": "To push an application created in TIBCO Business Studio for BusinessWorks , there must be a manifest.json file that defines your application.",
+      "filename": "86-bwce-generating-the-manifest-json-file-using-the-b.md",
+      "approx_tokens": 1105,
+      "source_pages": [
+        "Subsystems/bwce-capability/bwce-user-guide/generating-manifest.json-file.htm",
+        "Subsystems/bwce-capability/bwce-user-guide/bwdesign_utiltiy_commands.htm"
+      ]
+    },
+    {
+      "seq": 87,
+      "slug": "bwce-accessing-the-api-documentation-with-swagger--p1",
+      "title": "BW6: Accessing the API Documentation with Swagger UI (Part 1)",
+      "summary": "Use the Swagger UI to access the API Documentation for TIBCO BusinessWorks6 (Containers) capability where you can try out operations and see",
+      "filename": "87-bwce-accessing-the-api-documentation-with-swagger--p1.md",
+      "approx_tokens": 3774,
+      "source_pages": [
+        "Subsystems/bwce-capability/bwce-user-guide/accessing-api-docs.htm",
+        "Subsystems/bwce-capability/bwce-user-guide/app-api.htm",
+        "Subsystems/bwce-capability/bwce-user-guide/managing-bw-provisioner-api.htm"
+      ]
+    },
+    {
+      "seq": 88,
+      "slug": "bwce-accessing-the-api-documentation-with-swagger--p2",
+      "title": "BW6: Accessing the API Documentation with Swagger UI (Part 2)",
+      "summary": "BW6: Accessing the API Documentation with Swagger UI \u2014 continued (part 2).",
+      "filename": "88-bwce-accessing-the-api-documentation-with-swagger--p2.md",
+      "approx_tokens": 2356,
+      "source_pages": [
+        "Subsystems/bwce-capability/bwce-user-guide/managing-helm-charts-api.htm",
+        "Subsystems/bwce-capability/bwce-user-guide/managing-autodiscoverd-apps.htm"
+      ]
+    },
+    {
+      "seq": 89,
+      "slug": "bwce-accessing-the-api-documentation-with-swagger--p3",
+      "title": "BW6: Accessing the API Documentation with Swagger UI (Part 3)",
+      "summary": "BW6: Accessing the API Documentation with Swagger UI \u2014 continued (part 3).",
+      "filename": "89-bwce-accessing-the-api-documentation-with-swagger--p3.md",
+      "approx_tokens": 3612,
+      "source_pages": [
+        "Subsystems/bwce-capability/bwce-user-guide/provisioned-software-plugins.htm",
+        "Subsystems/bwce-capability/bwce-user-guide/managing-smart-engine-api.htm"
+      ]
+    },
+    {
+      "seq": 90,
+      "slug": "ems-tibco-enterprise-message-service-overview",
+      "title": "EMS: TIBCO Enterprise Message Service Overview ",
+      "summary": "You can use the TIBCO Enterprise Message Service\u2122 to send and receive messages from your applications in a format that conforms to the Jakar",
+      "filename": "90-ems-tibco-enterprise-message-service-overview.md",
+      "approx_tokens": 139,
+      "source_pages": [
+        "Subsystems/ems-capability/user-guide/overview.htm"
+      ]
+    },
+    {
+      "seq": 91,
+      "slug": "ems-provisioning-the-tibco-enterprise-message-serv",
+      "title": "EMS: Provisioning the TIBCO Enterprise Message Service Capability",
+      "summary": "You can provision the TIBCO Enterprise Message Service\u2122 (EMS) capability from TIBCO Control Plane.",
+      "filename": "91-ems-provisioning-the-tibco-enterprise-message-serv.md",
+      "approx_tokens": 1612,
+      "source_pages": [
+        "Subsystems/ems-capability/user-guide/provisioning-tibco-ems.htm"
+      ]
+    },
+    {
+      "seq": 92,
+      "slug": "ems-enterprise-message-service-estate",
+      "title": "EMS: Enterprise Message Service Estate",
+      "summary": "You can view all the Enterprise Message Service instances registered or provisioned with the data plane that you have permission to view.",
+      "filename": "92-ems-enterprise-message-service-estate.md",
+      "approx_tokens": 1134,
+      "source_pages": [
+        "Subsystems/ems-capability/user-guide/Enterprise-msg-service-estate.htm"
+      ]
+    },
+    {
+      "seq": 93,
+      "slug": "ems-alert-rules",
+      "title": "EMS: Alert Rules",
+      "summary": "Alerts can be created for an Enterprise Message Service server on a data plane.",
+      "filename": "93-ems-alert-rules.md",
+      "approx_tokens": 601,
+      "source_pages": [
+        "Subsystems/ems-capability/user-guide/alerts.htm"
+      ]
+    },
+    {
+      "seq": 94,
+      "slug": "ems-ems-capability-navigation-p1",
+      "title": "EMS: EMS Capability Navigation (Part 1)",
+      "summary": "After provisioning the EMS capability, click the card and navigate through the following tabs: Tab Description Dashboard System overview of the EMS server.",
+      "filename": "94-ems-ems-capability-navigation-p1.md",
+      "approx_tokens": 3798,
+      "source_pages": [
+        "Subsystems/ems-capability/user-guide/EMS-Dataplane-Home.htm",
+        "Subsystems/ems-capability/user-guide/dashboard.htm",
+        "Subsystems/ems-capability/user-guide/queues.htm",
+        "Subsystems/ems-capability/user-guide/topics.htm",
+        "Subsystems/ems-capability/user-guide/consumers.htm",
+        "Subsystems/ems-capability/user-guide/durables.htm",
+        "Subsystems/ems-capability/user-guide/connections.htm"
+      ]
+    },
+    {
+      "seq": 95,
+      "slug": "ems-ems-capability-navigation-p2",
+      "title": "EMS: EMS Capability Navigation (Part 2)",
+      "summary": "EMS: EMS Capability Navigation \u2014 continued (part 2).",
+      "filename": "95-ems-ems-capability-navigation-p2.md",
+      "approx_tokens": 3566,
+      "source_pages": [
+        "Subsystems/ems-capability/user-guide/producers.htm",
+        "Subsystems/ems-capability/user-guide/stores.htm",
+        "Subsystems/ems-capability/user-guide/routes.htm",
+        "Subsystems/ems-capability/user-guide/factories.htm",
+        "Subsystems/ems-capability/user-guide/bridges.htm",
+        "Subsystems/ems-capability/user-guide/transports.htm",
+        "Subsystems/ems-capability/user-guide/permissions.htm",
+        "Subsystems/ems-capability/user-guide/server.htm",
+        "Subsystems/ems-capability/user-guide/logs.htm"
+      ]
+    },
+    {
+      "seq": 96,
+      "slug": "ems-provisioning-considerations",
+      "title": "EMS: Provisioning Considerations",
+      "summary": "- The message data storage class is an important factor in the overall server performance.",
+      "filename": "96-ems-provisioning-considerations.md",
+      "approx_tokens": 416,
+      "source_pages": [
+        "Subsystems/ems-capability/user-guide/provisioning-considerations.htm"
+      ]
+    },
+    {
+      "seq": 97,
+      "slug": "ems-getting-started",
+      "title": "EMS: Getting Started",
+      "summary": "The initial default configuration provides a three-pod Kubernetes StatefulSet and associated Kubernetes services providing in-cluster DNS-based access.",
+      "filename": "97-ems-getting-started.md",
+      "approx_tokens": 1819,
+      "source_pages": [
+        "Subsystems/ems-capability/user-guide/Getting-Started.htm",
+        "Subsystems/ems-capability/user-guide/client-connection.htm",
+        "Subsystems/ems-capability/user-guide/server-administration.htm",
+        "Subsystems/ems-capability/user-guide/kubernetes-maintenance-support.htm"
+      ]
+    },
+    {
+      "seq": 98,
+      "slug": "flogo-provisioning-and-upgrading-tibco-flogo-capab-p1",
+      "title": "Flogo: Provisioning and Upgrading TIBCO Flogo Capability (Part 1)",
+      "summary": "TIBCO Flogo\u00ae (formerly known as TIBCO Flogo\u00ae Enterprise) enables AI orchestration and intelligent automation through a visual flow designer",
+      "filename": "98-flogo-provisioning-and-upgrading-tibco-flogo-capab-p1.md",
+      "approx_tokens": 3620,
+      "source_pages": [
+        "Subsystems/flogo-capability/flogo-user-guide/provisioning-flogo-capability.htm",
+        "Subsystems/flogo-capability/flogo-user-guide/updating-flogo-capability-configuration.htm",
+        "Subsystems/flogo-capability/flogo-user-guide/configuring-app-init-container-resources.htm",
+        "Subsystems/flogo-capability/flogo-user-guide/provisioning-connectors.htm"
+      ]
+    },
+    {
+      "seq": 99,
+      "slug": "flogo-provisioning-and-upgrading-tibco-flogo-capab-p2",
+      "title": "Flogo: Provisioning and Upgrading TIBCO Flogo Capability (Part 2)",
+      "summary": "Flogo: Provisioning and Upgrading TIBCO Flogo Capability \u2014 continued (part 2).",
+      "filename": "99-flogo-provisioning-and-upgrading-tibco-flogo-capab-p2.md",
+      "approx_tokens": 2237,
+      "source_pages": [
+        "Subsystems/flogo-capability/flogo-user-guide/uploading-supplements-for-connectors.htm",
+        "Subsystems/flogo-capability/flogo-user-guide/app-details-page.htm"
+      ]
+    },
+    {
+      "seq": 100,
+      "slug": "flogo-managing-tibco-flogo-apps-p1",
+      "title": "Flogo: Managing TIBCO Flogo apps (Part 1)",
+      "summary": "The following topics describe how to manage the provisioned TIBCO Flogo apps.",
+      "filename": "100-flogo-managing-tibco-flogo-apps-p1.md",
+      "approx_tokens": 3198,
+      "source_pages": [
+        "Subsystems/flogo-capability/flogo-user-guide/Managing-TIBCO-Flogo-applications.htm",
+        "Subsystems/flogo-capability/flogo-user-guide/Creating-and-Deploying.htm",
+        "Subsystems/flogo-capability/flogo-user-guide/namespace-level-permission-enforcement.htm",
+        "Subsystems/flogo-capability/flogo-user-guide/app-builds.htm",
+        "Subsystems/flogo-capability/flogo-user-guide/deploying-app-build.htm",
+        "Subsystems/flogo-capability/flogo-user-guide/deploying-app-build-flogo-provisioner.htm"
+      ]
+    },
+    {
+      "seq": 101,
+      "slug": "flogo-managing-tibco-flogo-apps-p2",
+      "title": "Flogo: Managing TIBCO Flogo apps (Part 2)",
+      "summary": "Flogo: Managing TIBCO Flogo apps \u2014 continued (part 2).",
+      "filename": "101-flogo-managing-tibco-flogo-apps-p2.md",
+      "approx_tokens": 3025,
+      "source_pages": [
+        "Subsystems/flogo-capability/flogo-user-guide/deploying-app-build-helm-charts.htm",
+        "Subsystems/flogo-capability/flogo-user-guide/deploying-flogo-app-custom-docker-image.htm"
+      ]
+    },
+    {
+      "seq": 102,
+      "slug": "flogo-managing-tibco-flogo-apps-p3",
+      "title": "Flogo: Managing TIBCO Flogo apps (Part 3)",
+      "summary": "Flogo: Managing TIBCO Flogo apps \u2014 continued (part 3).",
+      "filename": "102-flogo-managing-tibco-flogo-apps-p3.md",
+      "approx_tokens": 3903,
+      "source_pages": [
+        "Subsystems/flogo-capability/flogo-user-guide/upgrading-an-app.htm",
+        "Subsystems/flogo-capability/flogo-user-guide/exporting-an-app.htm",
+        "Subsystems/flogo-capability/flogo-user-guide/app-configuration-ma.htm",
+        "Subsystems/flogo-capability/flogo-user-guide/aws-systems-manager-.htm",
+        "Subsystems/flogo-capability/flogo-user-guide/using-the-parameter-.htm",
+        "Subsystems/flogo-capability/flogo-user-guide/setting-the-paramete.htm"
+      ]
+    },
+    {
+      "seq": 103,
+      "slug": "flogo-managing-tibco-flogo-apps-p4",
+      "title": "Flogo: Managing TIBCO Flogo apps (Part 4)",
+      "summary": "Flogo: Managing TIBCO Flogo apps \u2014 continued (part 4).",
+      "filename": "103-flogo-managing-tibco-flogo-apps-p4.md",
+      "approx_tokens": 2836,
+      "source_pages": [
+        "Subsystems/flogo-capability/flogo-user-guide/parameter-store-conn.htm",
+        "Subsystems/flogo-capability/flogo-user-guide/consul.htm",
+        "Subsystems/flogo-capability/flogo-user-guide/using-consul-with-fl.htm",
+        "Subsystems/flogo-capability/flogo-user-guide/consul-connection-pa.htm",
+        "Subsystems/flogo-capability/flogo-user-guide/setting-the-consul-c.htm"
+      ]
+    },
+    {
+      "seq": 104,
+      "slug": "flogo-managing-apps-with-the-tibco-data-plane-apis-p1",
+      "title": "Flogo: Managing Apps with the TIBCO Data Plane APIs (Part 1)",
+      "summary": "An app is a collection of instructions that integrates data from one datastore to another when executed.",
+      "filename": "104-flogo-managing-apps-with-the-tibco-data-plane-apis-p1.md",
+      "approx_tokens": 4015,
+      "source_pages": [
+        "Subsystems/flogo-capability/flogo-user-guide/appapis/Managing_Apps_with_the_TIBCO_Data_Plane_APIs.htm",
+        "Subsystems/flogo-capability/flogo-user-guide/accessing-api-docs.htm",
+        "Subsystems/flogo-capability/flogo-user-guide/api-apps-and-builds.htm"
+      ]
+    },
+    {
+      "seq": 105,
+      "slug": "flogo-managing-apps-with-the-tibco-data-plane-apis-p2",
+      "title": "Flogo: Managing Apps with the TIBCO Data Plane APIs (Part 2)",
+      "summary": "Flogo: Managing Apps with the TIBCO Data Plane APIs \u2014 continued (part 2).",
+      "filename": "105-flogo-managing-apps-with-the-tibco-data-plane-apis-p2.md",
+      "approx_tokens": 1976,
+      "source_pages": [
+        "Subsystems/flogo-capability/flogo-user-guide/api-apps-by-flogo-provisioner.htm"
+      ]
+    },
+    {
+      "seq": 106,
+      "slug": "flogo-managing-apps-with-the-tibco-data-plane-apis-p3",
+      "title": "Flogo: Managing Apps with the TIBCO Data Plane APIs (Part 3)",
+      "summary": "Flogo: Managing Apps with the TIBCO Data Plane APIs \u2014 continued (part 3).",
+      "filename": "106-flogo-managing-apps-with-the-tibco-data-plane-apis-p3.md",
+      "approx_tokens": 2930,
+      "source_pages": [
+        "Subsystems/flogo-capability/flogo-user-guide/api-apps-by-helm-chart.htm"
+      ]
+    },
+    {
+      "seq": 107,
+      "slug": "flogo-managing-apps-with-the-tibco-data-plane-apis-p4",
+      "title": "Flogo: Managing Apps with the TIBCO Data Plane APIs (Part 4)",
+      "summary": "Flogo: Managing Apps with the TIBCO Data Plane APIs \u2014 continued (part 4).",
+      "filename": "107-flogo-managing-apps-with-the-tibco-data-plane-apis-p4.md",
+      "approx_tokens": 1336,
+      "source_pages": [
+        "Subsystems/flogo-capability/flogo-user-guide/api-provisioned-software-connectors.htm"
+      ]
+    },
+    {
+      "seq": 108,
+      "slug": "flogo-ingress-controllers-for-tibco-flogo",
+      "title": "Flogo: Ingress Controllers for TIBCO Flogo",
+      "summary": "An Ingress Controller is used to expose your application endpoints outside your Kubernetes cluster.",
+      "filename": "108-flogo-ingress-controllers-for-tibco-flogo.md",
+      "approx_tokens": 454,
+      "source_pages": [
+        "Subsystems/flogo-capability/flogo-user-guide/ingress-controllers-for-flogo.htm"
+      ]
+    },
+    {
+      "seq": 109,
+      "slug": "flogo-gateway-api-controllers-for-tibco-flogo",
+      "title": "Flogo: Gateway API Controllers for TIBCO Flogo",
+      "summary": "A Gateway API Controller is used to expose your application endpoints outside your Kubernetes cluster using the modern Kubernetes Gateway API standard.",
+      "filename": "109-flogo-gateway-api-controllers-for-tibco-flogo.md",
+      "approx_tokens": 801,
+      "source_pages": [
+        "Subsystems/flogo-capability/flogo-user-guide/Gateway-API-Controllers-for-TIBCO-Flogo.htm"
+      ]
+    },
+    {
+      "seq": 110,
+      "slug": "flogo-view-and-monitor-flogo-app-details-p1",
+      "title": "Flogo: View and Monitor Flogo App Details (Part 1)",
+      "summary": "This section explains how to view and monitor Flogo app details.",
+      "filename": "110-flogo-view-and-monitor-flogo-app-details-p1.md",
+      "approx_tokens": 3768,
+      "source_pages": [
+        "Subsystems/flogo-capability/flogo-user-guide/Monitoring-a-Flogo-application.htm",
+        "Subsystems/flogo-capability/flogo-user-guide/Viewing-Application-Endpoints.htm",
+        "Subsystems/flogo-capability/flogo-user-guide/viewing-monitoring-details.htm",
+        "Subsystems/flogo-capability/flogo-user-guide/viewing-env-controls.htm",
+        "Subsystems/flogo-capability/flogo-user-guide/flowlimit.htm"
+      ]
+    },
+    {
+      "seq": 111,
+      "slug": "flogo-view-and-monitor-flogo-app-details-p2",
+      "title": "Flogo: View and Monitor Flogo App Details (Part 2)",
+      "summary": "Flogo: View and Monitor Flogo App Details \u2014 continued (part 2).",
+      "filename": "111-flogo-view-and-monitor-flogo-app-details-p2.md",
+      "approx_tokens": 1434,
+      "source_pages": [
+        "Subsystems/flogo-capability/flogo-user-guide/Viewing-Logs.htm",
+        "Subsystems/flogo-capability/flogo-user-guide/configuring-fluent-bit.htm",
+        "Subsystems/flogo-capability/flogo-user-guide/viewing-traces.htm",
+        "Subsystems/flogo-capability/flogo-user-guide/viewing-helm-configuration.htm"
+      ]
+    },
+    {
+      "seq": 112,
+      "slug": "flogo-developing-tibco-flogo-apps",
+      "title": "Flogo: Developing TIBCO Flogo Apps",
+      "summary": "Flogo apps are developed as event-driven apps using triggers and actions and contain the logic to process incoming events.",
+      "filename": "112-flogo-developing-tibco-flogo-apps.md",
+      "approx_tokens": 582,
+      "source_pages": [
+        "Subsystems/flogo-capability/flogo-user-guide/Developing_TIBCO_Flogo__Apps.htm",
+        "Subsystems/flogo-capability/flogo-user-guide/flogo-extension-for-visual-studio-code.htm",
+        "Subsystems/flogo-capability/flogo-user-guide/downloading-the-extension.htm"
+      ]
+    },
+    {
+      "seq": 113,
+      "slug": "flogo-using-extensions",
+      "title": "Flogo: Using Extensions",
+      "summary": "You can create extensions for Flogo or upload a Project Flogo\u2122 extension into Control Plane .",
+      "filename": "113-flogo-using-extensions.md",
+      "approx_tokens": 848,
+      "source_pages": [
+        "Subsystems/flogo-capability/flogo-user-guide/using_extensions/uploading-extensions2.htm",
+        "Subsystems/flogo-capability/flogo-user-guide/using_extensions/uploadingextensions.htm",
+        "Subsystems/flogo-capability/flogo-user-guide/using_extensions/deleting-extensions.htm"
+      ]
+    },
+    {
+      "seq": 114,
+      "slug": "flogo-supported-flogo-connectors",
+      "title": "Flogo: Supported Flogo Connectors",
+      "summary": "The following Flogo Connectors are supported: - TIBCO Flogo\u00ae Connector for Agentic AI - Tech Preview - TIBCO Flogo\u00ae Connector for Amazon Kin",
+      "filename": "114-flogo-supported-flogo-connectors.md",
+      "approx_tokens": 550,
+      "source_pages": [
+        "Subsystems/flogo-capability/flogo-user-guide/supported-flogo-connectors.htm"
+      ]
+    },
+    {
+      "seq": 115,
+      "slug": "flogo-connecting-enterprise-messaging-service-capa",
+      "title": "Flogo: Connecting Enterprise Messaging Service capability in TIBCO Flogo",
+      "summary": "You can connect the Enterprise Messaging Service\u2122 (EMS) capability with TIBCO Flogo\u00ae.",
+      "filename": "115-flogo-connecting-enterprise-messaging-service-capa.md",
+      "approx_tokens": 433,
+      "source_pages": [
+        "Subsystems/flogo-capability/flogo-user-guide/supplementing-ems-in-flogo.htm"
+      ]
+    },
+    {
+      "seq": 116,
+      "slug": "control-tower-overview",
+      "title": "Control Tower: Overview",
+      "summary": "The Control Tower Data Plane consists of TIBCO Platform components which runs inside the Kubernetes cluster in a namespace with the supporti",
+      "filename": "116-control-tower-overview.md",
+      "approx_tokens": 182,
+      "source_pages": [
+        "Subsystems/platform-ct/user-guide/control-tower-overview.htm"
+      ]
+    },
+    {
+      "seq": 117,
+      "slug": "control-tower-software-requirements",
+      "title": "Control Tower: Software Requirements",
+      "summary": "See System Requirements for software requirements for TIBCO Control Tower .",
+      "filename": "117-control-tower-software-requirements.md",
+      "approx_tokens": 36,
+      "source_pages": [
+        "Subsystems/platform-ct/user-guide/software-requirements.htm"
+      ]
+    },
+    {
+      "seq": 118,
+      "slug": "control-tower-setting-up-a-control-tower-data-plan",
+      "title": "Control Tower: Setting up a Control Tower Data Plane",
+      "summary": "Before you register a Control Tower Data Plane , you must perform the following steps: TIBCO Control Tower supports Cloud Native Computing F",
+      "filename": "118-control-tower-setting-up-a-control-tower-data-plan.md",
+      "approx_tokens": 143,
+      "source_pages": [
+        "Subsystems/platform-ct/user-guide/preparing-bare-metal-microk8s-cluster.htm"
+      ]
+    },
+    {
+      "seq": 119,
+      "slug": "control-tower-registering-a-control-tower-data-pla",
+      "title": "Control Tower: Registering a Control Tower Data Plane",
+      "summary": "You must register your Control Tower Data Plane before you start using the different TIBCO\u00ae Control Plane capabilities.",
+      "filename": "119-control-tower-registering-a-control-tower-data-pla.md",
+      "approx_tokens": 2956,
+      "source_pages": [
+        "Subsystems/platform-ct/user-guide/registering-an-existing-kubernetes-cluster.htm"
+      ]
+    },
+    {
+      "seq": 120,
+      "slug": "control-tower-data-plane-rbacs",
+      "title": "Control Tower: Data Plane RBACs",
+      "summary": "You can use Role-Based Access Control (RBAC) to secure access to Kubernetes resources based on user roles.",
+      "filename": "120-control-tower-data-plane-rbacs.md",
+      "approx_tokens": 182,
+      "source_pages": [
+        "Subsystems/platform-ct/user-guide/data-plane-rbacs.htm"
+      ]
+    },
+    {
+      "seq": 121,
+      "slug": "control-tower-introduction-control-tower-data-plan",
+      "title": "Control Tower: Introduction: Control Tower Data Plane",
+      "summary": "The Data Planes page has all registered and configured data plane cards.",
+      "filename": "121-control-tower-introduction-control-tower-data-plan.md",
+      "approx_tokens": 273,
+      "source_pages": [
+        "Subsystems/platform-ct/user-guide/non-kubernetes-data-plane-landing-page.htm"
+      ]
+    },
+    {
+      "seq": 122,
+      "slug": "control-tower-data-plane-configuration-p1",
+      "title": "Control Tower: Data Plane Configuration (Part 1)",
+      "summary": "To view the Data Plane configuration, click Data Plane Configuration in the upper right corner of the product landing page.",
+      "filename": "122-control-tower-data-plane-configuration-p1.md",
+      "approx_tokens": 3530,
+      "source_pages": [
+        "Subsystems/platform-ct/user-guide/configuring-data-planes.htm",
+        "Subsystems/platform-ct/user-guide/adding-deleting-DP.htm",
+        "Subsystems/platform-ct/user-guide/managing-agents.htm",
+        "Subsystems/platform-ct/user-guide/installing-infra-components.htm",
+        "Subsystems/platform-ct/user-guide/upgrading-infrastructur-components.htm",
+        "Subsystems/platform-ct/user-guide/configuring-proxy.htm",
+        "Subsystems/platform-ct/user-guide/configuring-custom-cert-secret.htm"
+      ]
+    },
+    {
+      "seq": 123,
+      "slug": "control-tower-data-plane-configuration-p2",
+      "title": "Control Tower: Data Plane Configuration (Part 2)",
+      "summary": "Control Tower: Data Plane Configuration \u2014 continued (part 2).",
+      "filename": "123-control-tower-data-plane-configuration-p2.md",
+      "approx_tokens": 2904,
+      "source_pages": [
+        "Subsystems/platform-ct/user-guide/configuring-custom-helm-repo.htm",
+        "Subsystems/platform-ct/user-guide/refreshing-infra-components.htm",
+        "Subsystems/platform-ct/user-guide/managing-container-registry.htm",
+        "Subsystems/platform-ct/user-guide/managing-resources.htm",
+        "Subsystems/platform-ct/user-guide/storage-class.htm",
+        "Subsystems/platform-ct/user-guide/route-resource.htm",
+        "Subsystems/platform-ct/user-guide/ingress-controller-resource.htm",
+        "Subsystems/platform-ct/gateway-api-controller-resource.htm",
+        "Subsystems/platform-ct/user-guide/observability.htm",
+        "Subsystems/platform-ct/user-guide/messaging.htm",
+        "Subsystems/platform-ct/user-guide/customizing-recipe-configuration.htm"
+      ]
+    },
+    {
+      "seq": 124,
+      "slug": "control-tower-deleting-control-tower-data-plane",
+      "title": "Control Tower: Deleting Control Tower Data Plane",
+      "summary": "Before you begin You must have Data Plane Manager permission to delete the Control Tower Data Plane .",
+      "filename": "124-control-tower-deleting-control-tower-data-plane.md",
+      "approx_tokens": 502,
+      "source_pages": [
+        "Subsystems/platform-ct/user-guide/deleting-on-premises-DP.htm"
+      ]
+    },
+    {
+      "seq": 125,
+      "slug": "control-tower-control-tower-data-plane-products-p1",
+      "title": "Control Tower: Control Tower Data Plane: Products (Part 1)",
+      "summary": "On the TIBCO Control Plane home page, the Assets provides the list of all cloud and Control Tower Data Plane applications.",
+      "filename": "125-control-tower-control-tower-data-plane-products-p1.md",
+      "approx_tokens": 4056,
+      "source_pages": [
+        "Subsystems/platform-ct/user-guide/products.htm",
+        "Subsystems/platform-ct/user-guide/bw5-and-adapters-cp-190.htm",
+        "Subsystems/platform-ct/user-guide/manage-application-configuration-overview-cp-190.htm",
+        "Subsystems/platform-ct/user-guide/upload-and-configure-an-app-cp-190.htm",
+        "Subsystems/platform-ct/user-guide/deploy-an-app-cp-190.htm",
+        "Subsystems/platform-ct/user-guide/undeploy-an-app-cp-190.htm"
+      ]
+    },
+    {
+      "seq": 126,
+      "slug": "control-tower-control-tower-data-plane-products-p2",
+      "title": "Control Tower: Control Tower Data Plane: Products (Part 2)",
+      "summary": "Control Tower: Control Tower Data Plane: Products \u2014 continued (part 2).",
+      "filename": "126-control-tower-control-tower-data-plane-products-p2.md",
+      "approx_tokens": 3504,
+      "source_pages": [
+        "Subsystems/platform-ct/user-guide/delete-an-app-cp-190.htm",
+        "Subsystems/platform-ct/user-guide/truncating-an-app-cp-190.htm",
+        "Subsystems/platform-ct/user-guide/reverting-an-app-cp-190.htm",
+        "Subsystems/platform-ct/user-guide/upgrading-an-app-cp-190.htm",
+        "Subsystems/platform-ct/user-guide/view-history-data-cp-190.htm",
+        "Subsystems/platform-ct/user-guide/managing-folders-cp-190.htm",
+        "Subsystems/platform-ct/user-guide/Services-cp-190.htm",
+        "Subsystems/platform-ct/user-guide/application-services-cp-1140.htm",
+        "Subsystems/platform-ct/user-guide/bw5-process-diagram.htm"
+      ]
+    },
+    {
+      "seq": 127,
+      "slug": "control-tower-control-tower-data-plane-products-p3",
+      "title": "Control Tower: Control Tower Data Plane: Products (Part 3)",
+      "summary": "Control Tower: Control Tower Data Plane: Products \u2014 continued (part 3).",
+      "filename": "127-control-tower-control-tower-data-plane-products-p3.md",
+      "approx_tokens": 3896,
+      "source_pages": [
+        "Subsystems/platform-ct/user-guide/monitoring-services.htm",
+        "Subsystems/platform-ct/user-guide/services-logs.htm",
+        "Subsystems/platform-ct/user-guide/history-logs.htm",
+        "Subsystems/platform-ct/user-guide/audit-history.htm",
+        "Subsystems/platform-ct/user-guide/traces.htm",
+        "Subsystems/platform-ct/user-guide/active-alerts.htm"
+      ]
+    },
+    {
+      "seq": 128,
+      "slug": "control-tower-control-tower-data-plane-products-p4",
+      "title": "Control Tower: Control Tower Data Plane: Products (Part 4)",
+      "summary": "Control Tower: Control Tower Data Plane: Products \u2014 continued (part 4).",
+      "filename": "128-control-tower-control-tower-data-plane-products-p4.md",
+      "approx_tokens": 1594,
+      "source_pages": [
+        "Subsystems/platform-ct/user-guide/metrics-under-services.htm",
+        "Subsystems/platform-ct/user-guide/service-instance-properties.htm",
+        "Subsystems/platform-ct/user-guide/administrator-services-cp-1140.htm",
+        "Subsystems/platform-ct/user-guide/General-tab-admin-services-cp-114.htm",
+        "Subsystems/platform-ct/user-guide/Audit-log-tab-admin-services-cp-114.htm",
+        "Subsystems/platform-ct/user-guide/Plugins-tab-admin-services-cp-114.htm",
+        "Subsystems/platform-ct/user-guide/configuration-cp-190.htm"
+      ]
+    },
+    {
+      "seq": 129,
+      "slug": "control-tower-control-tower-data-plane-products-p5",
+      "title": "Control Tower: Control Tower Data Plane: Products (Part 5)",
+      "summary": "Control Tower: Control Tower Data Plane: Products \u2014 continued (part 5).",
+      "filename": "129-control-tower-control-tower-data-plane-products-p5.md",
+      "approx_tokens": 3029,
+      "source_pages": [
+        "Subsystems/platform-ct/user-guide/app-configuration-cp-190.htm"
+      ]
+    },
+    {
+      "seq": 130,
+      "slug": "control-tower-control-tower-data-plane-products-p6",
+      "title": "Control Tower: Control Tower Data Plane: Products (Part 6)",
+      "summary": "Control Tower: Control Tower Data Plane: Products \u2014 continued (part 6).",
+      "filename": "130-control-tower-control-tower-data-plane-products-p6.md",
+      "approx_tokens": 3805,
+      "source_pages": [
+        "Subsystems/platform-ct/user-guide/service-instance-configuration-cp-190.htm",
+        "Subsystems/platform-ct/user-guide/resource-management-overview-cp-190.htm",
+        "Subsystems/platform-ct/user-guide/installed-software-dialog-cp-190.htm",
+        "Subsystems/platform-ct/user-guide/machines-cp-190.htm",
+        "Subsystems/platform-ct/user-guide/Configuring-monitoring-for-machines-cp-114.htm"
+      ]
+    },
+    {
+      "seq": 131,
+      "slug": "control-tower-control-tower-data-plane-products-p7",
+      "title": "Control Tower: Control Tower Data Plane: Products (Part 7)",
+      "summary": "Control Tower: Control Tower Data Plane: Products \u2014 continued (part 7).",
+      "filename": "131-control-tower-control-tower-data-plane-products-p7.md",
+      "approx_tokens": 3114,
+      "source_pages": [
+        "Subsystems/platform-ct/user-guide/RBAC-cp-1140.htm",
+        "Subsystems/platform-ct/user-guide/RBAC-agents-cp-1190.htm",
+        "Subsystems/platform-ct/user-guide/overview-api-docs-bw5.htm"
+      ]
+    },
+    {
+      "seq": 132,
+      "slug": "control-tower-control-tower-data-plane-products-p8",
+      "title": "Control Tower: Control Tower Data Plane: Products (Part 8)",
+      "summary": "Control Tower: Control Tower Data Plane: Products \u2014 continued (part 8).",
+      "filename": "132-control-tower-control-tower-data-plane-products-p8.md",
+      "approx_tokens": 2934,
+      "source_pages": [
+        "Subsystems/platform-ct/user-guide/accessing-api-docs-bw5.htm",
+        "Subsystems/platform-ct/user-guide/statuscodes-errorhandling-api-docs-bw5.htm",
+        "Subsystems/platform-ct/user-guide/using-apis-cicd-api-docs-bw5.htm"
+      ]
+    },
+    {
+      "seq": 133,
+      "slug": "control-tower-control-tower-data-plane-products-p9",
+      "title": "Control Tower: Control Tower Data Plane: Products (Part 9)",
+      "summary": "Control Tower: Control Tower Data Plane: Products \u2014 continued (part 9).",
+      "filename": "133-control-tower-control-tower-data-plane-products-p9.md",
+      "approx_tokens": 4029,
+      "source_pages": [
+        "Subsystems/platform-ct/user-guide/managing-apps-service-instances-apidocs-bw5.htm"
+      ]
+    },
+    {
+      "seq": 134,
+      "slug": "control-tower-control-tower-data-plane-products-p10",
+      "title": "Control Tower: Control Tower Data Plane: Products (Part 10)",
+      "summary": "Control Tower: Control Tower Data Plane: Products \u2014 continued (part 10).",
+      "filename": "134-control-tower-control-tower-data-plane-products-p10.md",
+      "approx_tokens": 6245,
+      "source_pages": [
+        "Subsystems/platform-ct/user-guide/configuring-apps-apidocs-bw5.htm"
+      ]
+    },
+    {
+      "seq": 135,
+      "slug": "control-tower-control-tower-data-plane-products-p11",
+      "title": "Control Tower: Control Tower Data Plane: Products (Part 11)",
+      "summary": "Control Tower: Control Tower Data Plane: Products \u2014 continued (part 11).",
+      "filename": "135-control-tower-control-tower-data-plane-products-p11.md",
+      "approx_tokens": 3726,
+      "source_pages": [
+        "Subsystems/platform-ct/user-guide/organizing-apps-apidocs-bw5.htm"
+      ]
+    },
+    {
+      "seq": 136,
+      "slug": "control-tower-control-tower-data-plane-products-p12",
+      "title": "Control Tower: Control Tower Data Plane: Products (Part 12)",
+      "summary": "Control Tower: Control Tower Data Plane: Products \u2014 continued (part 12).",
+      "filename": "136-control-tower-control-tower-data-plane-products-p12.md",
+      "approx_tokens": 2770,
+      "source_pages": [
+        "Subsystems/platform-ct/user-guide/upgrading-apps-apidocs-bw5.htm",
+        "Subsystems/platform-ct/user-guide/managing-domains-apidocs-bw5.htm"
+      ]
+    },
+    {
+      "seq": 137,
+      "slug": "control-tower-control-tower-data-plane-products-p13",
+      "title": "Control Tower: Control Tower Data Plane: Products (Part 13)",
+      "summary": "Control Tower: Control Tower Data Plane: Products \u2014 continued (part 13).",
+      "filename": "137-control-tower-control-tower-data-plane-products-p13.md",
+      "approx_tokens": 2339,
+      "source_pages": [
+        "Subsystems/platform-ct/user-guide/managing-software-apidocs-bw5.htm"
+      ]
+    },
+    {
+      "seq": 138,
+      "slug": "control-tower-control-tower-data-plane-products-p14",
+      "title": "Control Tower: Control Tower Data Plane: Products (Part 14)",
+      "summary": "Control Tower: Control Tower Data Plane: Products \u2014 continued (part 14).",
+      "filename": "138-control-tower-control-tower-data-plane-products-p14.md",
+      "approx_tokens": 3424,
+      "source_pages": [
+        "Subsystems/platform-ct/user-guide/managing-machines-apidocs-bw5.htm",
+        "Subsystems/platform-ct/user-guide/managing-plugins-apidocs-bw5.htm"
+      ]
+    },
+    {
+      "seq": 139,
+      "slug": "control-tower-control-tower-data-plane-products-p15",
+      "title": "Control Tower: Control Tower Data Plane: Products (Part 15)",
+      "summary": "Control Tower: Control Tower Data Plane: Products \u2014 continued (part 15).",
+      "filename": "139-control-tower-control-tower-data-plane-products-p15.md",
+      "approx_tokens": 3317,
+      "source_pages": [
+        "Subsystems/platform-ct/user-guide/managing-hawkrulebases-apidocs-bw5.htm",
+        "Subsystems/platform-ct/user-guide/bw6.htm",
+        "Subsystems/platform-ct/user-guide/bw6-domains.htm",
+        "Subsystems/platform-ct/user-guide/bw6-applications.htm"
+      ]
+    },
+    {
+      "seq": 140,
+      "slug": "control-tower-control-tower-data-plane-products-p16",
+      "title": "Control Tower: Control Tower Data Plane: Products (Part 16)",
+      "summary": "Control Tower: Control Tower Data Plane: Products \u2014 continued (part 16).",
+      "filename": "140-control-tower-control-tower-data-plane-products-p16.md",
+      "approx_tokens": 3646,
+      "source_pages": [
+        "Subsystems/platform-ct/user-guide/bw6-appnodes.htm",
+        "Subsystems/platform-ct/user-guide/bw6-appspaces.htm",
+        "Subsystems/platform-ct/user-guide/bw6-machines.htm"
+      ]
+    },
+    {
+      "seq": 141,
+      "slug": "control-tower-control-tower-data-plane-products-p17",
+      "title": "Control Tower: Control Tower Data Plane: Products (Part 17)",
+      "summary": "Control Tower: Control Tower Data Plane: Products \u2014 continued (part 17).",
+      "filename": "141-control-tower-control-tower-data-plane-products-p17.md",
+      "approx_tokens": 3109,
+      "source_pages": [
+        "Subsystems/platform-ct/user-guide/overview-apidocs-bw6.htm",
+        "Subsystems/platform-ct/user-guide/accessing-api-docs-bw6.htm",
+        "Subsystems/platform-ct/user-guide/statuscodes-errorhandling-apidocs-bw6.htm"
+      ]
+    },
+    {
+      "seq": 142,
+      "slug": "control-tower-control-tower-data-plane-products-p18",
+      "title": "Control Tower: Control Tower Data Plane: Products (Part 18)",
+      "summary": "Control Tower: Control Tower Data Plane: Products \u2014 continued (part 18).",
+      "filename": "142-control-tower-control-tower-data-plane-products-p18.md",
+      "approx_tokens": 1071,
+      "source_pages": [
+        "Subsystems/platform-ct/user-guide/using-apis-cicd-apidocs-bw6.htm"
+      ]
+    },
+    {
+      "seq": 143,
+      "slug": "control-tower-control-tower-data-plane-products-p19",
+      "title": "Control Tower: Control Tower Data Plane: Products (Part 19)",
+      "summary": "Control Tower: Control Tower Data Plane: Products \u2014 continued (part 19).",
+      "filename": "143-control-tower-control-tower-data-plane-products-p19.md",
+      "approx_tokens": 3530,
+      "source_pages": [
+        "Subsystems/platform-ct/user-guide/managing-domains-machines-apidocs-bw6.htm"
+      ]
+    },
+    {
+      "seq": 144,
+      "slug": "control-tower-control-tower-data-plane-products-p20",
+      "title": "Control Tower: Control Tower Data Plane: Products (Part 20)",
+      "summary": "Control Tower: Control Tower Data Plane: Products \u2014 continued (part 20).",
+      "filename": "144-control-tower-control-tower-data-plane-products-p20.md",
+      "approx_tokens": 3833,
+      "source_pages": [
+        "Subsystems/platform-ct/user-guide/managing-bwagents-apidocs-bw6.htm",
+        "Subsystems/platform-ct/user-guide/managing-appspaces-apidocs-bw6.htm"
+      ]
+    },
+    {
+      "seq": 145,
+      "slug": "control-tower-control-tower-data-plane-products-p21",
+      "title": "Control Tower: Control Tower Data Plane: Products (Part 21)",
+      "summary": "Control Tower: Control Tower Data Plane: Products \u2014 continued (part 21).",
+      "filename": "145-control-tower-control-tower-data-plane-products-p21.md",
+      "approx_tokens": 5299,
+      "source_pages": [
+        "Subsystems/platform-ct/user-guide/managing-appnodes-apidocs-bw6.htm"
+      ]
+    },
+    {
+      "seq": 146,
+      "slug": "control-tower-control-tower-data-plane-products-p22",
+      "title": "Control Tower: Control Tower Data Plane: Products (Part 22)",
+      "summary": "Control Tower: Control Tower Data Plane: Products \u2014 continued (part 22).",
+      "filename": "146-control-tower-control-tower-data-plane-products-p22.md",
+      "approx_tokens": 6107,
+      "source_pages": [
+        "Subsystems/platform-ct/user-guide/managing-applications-apidocs-bw6.htm"
+      ]
+    },
+    {
+      "seq": 147,
+      "slug": "control-tower-control-tower-data-plane-products-p23",
+      "title": "Control Tower: Control Tower Data Plane: Products (Part 23)",
+      "summary": "Control Tower: Control Tower Data Plane: Products \u2014 continued (part 23).",
+      "filename": "147-control-tower-control-tower-data-plane-products-p23.md",
+      "approx_tokens": 3588,
+      "source_pages": [
+        "Subsystems/platform-ct/user-guide/business-events.htm",
+        "Subsystems/platform-ct/user-guide/service-instance-view.htm",
+        "Subsystems/platform-ct/user-guide/service-instance-details.htm",
+        "Subsystems/platform-ct/user-guide/metrics_configuration.htm"
+      ]
+    },
+    {
+      "seq": 148,
+      "slug": "control-tower-control-tower-data-plane-products-p24",
+      "title": "Control Tower: Control Tower Data Plane: Products (Part 24)",
+      "summary": "Control Tower: Control Tower Data Plane: Products \u2014 continued (part 24).",
+      "filename": "148-control-tower-control-tower-data-plane-products-p24.md",
+      "approx_tokens": 1703,
+      "source_pages": [
+        "Subsystems/platform-ct/user-guide/registering-bmdp.htm"
+      ]
+    },
+    {
+      "seq": 149,
+      "slug": "control-tower-native-control-tower",
+      "title": "Control Tower: Native Control Tower",
+      "summary": "The Native Control Tower is a lightweight data plane that runs directly on a host operating system \u2014 no Kubernetes, no containers, and no or",
+      "filename": "149-control-tower-native-control-tower.md",
+      "approx_tokens": 284,
+      "source_pages": [
+        "Subsystems/platform-ct/user-guide/native-control-tower-overview.htm"
+      ]
+    },
+    {
+      "seq": 150,
+      "slug": "developer-hub-tibco-developer-hub-overview-p1",
+      "title": "Developer Hub: TIBCO Developer Hub Overview (Part 1)",
+      "summary": "Using a developer portal is an essential part of platform engineering.",
+      "filename": "150-developer-hub-tibco-developer-hub-overview-p1.md",
+      "approx_tokens": 3340,
+      "source_pages": [
+        "Subsystems/platform-devhub/User-Guide/TIBCO-Developer-Hub-Overview.htm",
+        "Subsystems/platform-devhub/User-Guide/Provisioning-TIBCO-Developer-Hub-from-TIBCO-Control-Center.htm",
+        "Subsystems/platform-devhub/User-Guide/Postgres-Database-Config.htm",
+        "Subsystems/platform-devhub/User-Guide/adding-the-organization-name.htm",
+        "Subsystems/platform-devhub/User-Guide/adding-multiple-control-planes.htm",
+        "Subsystems/platform-devhub/User-Guide/configuring-mcp-server.htm",
+        "Subsystems/platform-devhub/User-Guide/Upgrading-TIBCO-Developer-Hub-Capability.htm"
+      ]
+    },
+    {
+      "seq": 151,
+      "slug": "developer-hub-tibco-developer-hub-overview-p2",
+      "title": "Developer Hub: TIBCO Developer Hub Overview (Part 2)",
+      "summary": "Developer Hub: TIBCO Developer Hub Overview \u2014 continued (part 2).",
+      "filename": "151-developer-hub-tibco-developer-hub-overview-p2.md",
+      "approx_tokens": 3360,
+      "source_pages": [
+        "Subsystems/platform-devhub/User-Guide/rollback-tibco-developer-hub.htm",
+        "Subsystems/platform-devhub/User-Guide/Installing-a-Custom-Version.htm",
+        "Subsystems/platform-devhub/User-Guide/Integrations.htm",
+        "Subsystems/platform-devhub/User-Guide/GitHub.htm"
+      ]
+    },
+    {
+      "seq": 152,
+      "slug": "developer-hub-tibco-developer-hub-overview-p3",
+      "title": "Developer Hub: TIBCO Developer Hub Overview (Part 3)",
+      "summary": "Developer Hub: TIBCO Developer Hub Overview \u2014 continued (part 3).",
+      "filename": "152-developer-hub-tibco-developer-hub-overview-p3.md",
+      "approx_tokens": 2924,
+      "source_pages": [
+        "Subsystems/platform-devhub/User-Guide/GitHub-Apps.htm",
+        "Subsystems/platform-devhub/User-Guide/GitHub-OAuth-Apps.htm",
+        "Subsystems/platform-devhub/User-Guide/Plugins.htm",
+        "Subsystems/platform-devhub/User-Guide/Installing-a-Custom-Plugin.htm",
+        "Subsystems/platform-devhub/User-Guide/Adding-Users-and-Groups.htm",
+        "Subsystems/platform-devhub/User-Guide/TIBCO-Developer-Hub-Threat-Model_.htm"
+      ]
+    },
+    {
+      "seq": 153,
+      "slug": "developer-hub-tibco-developer-hub-overview-p4",
+      "title": "Developer Hub: TIBCO Developer Hub Overview (Part 4)",
+      "summary": "Developer Hub: TIBCO Developer Hub Overview \u2014 continued (part 4).",
+      "filename": "153-developer-hub-tibco-developer-hub-overview-p4.md",
+      "approx_tokens": 2053,
+      "source_pages": [
+        "Subsystems/platform-devhub/User-Guide/Home-Dashboard-Overview.htm",
+        "Subsystems/platform-devhub/User-Guide/developer-hub-authentication.htm"
+      ]
+    },
+    {
+      "seq": 154,
+      "slug": "developer-hub-tibco-software-catalog-p1",
+      "title": "Developer Hub: TIBCO Software Catalog (Part 1)",
+      "summary": "TIBCO Software Catalog functions like a centralized system that maintains the track of ownership and metadata for all the software in your s",
+      "filename": "154-developer-hub-tibco-software-catalog-p1.md",
+      "approx_tokens": 2651,
+      "source_pages": [
+        "Subsystems/platform-devhub/User-Guide/TIBCO-Software-Catalog.htm",
+        "Subsystems/platform-devhub/User-Guide/Templates.htm",
+        "Subsystems/platform-devhub/User-Guide/Writing-Templates.htm",
+        "Subsystems/platform-devhub/User-Guide/Registering-an-Existing-Component.htm",
+        "Subsystems/platform-devhub/User-Guide/Developing-a-New-Component-Using-a-Template.htm",
+        "Subsystems/platform-devhub/User-Guide/Template-Editor.htm",
+        "Subsystems/platform-devhub/User-Guide/Installed-Actions.htm",
+        "Subsystems/platform-devhub/User-Guide/Task-List.htm",
+        "Subsystems/platform-devhub/User-Guide/configurable-template-groups.htm"
+      ]
+    },
+    {
+      "seq": 155,
+      "slug": "developer-hub-tibco-software-catalog-p2",
+      "title": "Developer Hub: TIBCO Software Catalog (Part 2)",
+      "summary": "Developer Hub: TIBCO Software Catalog \u2014 continued (part 2).",
+      "filename": "155-developer-hub-tibco-software-catalog-p2.md",
+      "approx_tokens": 2826,
+      "source_pages": [
+        "Subsystems/platform-devhub/User-Guide/Import-Flows.htm",
+        "Subsystems/platform-devhub/User-Guide/registering-existing-import-flows.htm"
+      ]
+    },
+    {
+      "seq": 156,
+      "slug": "developer-hub-tibco-software-catalog-p3",
+      "title": "Developer Hub: TIBCO Software Catalog (Part 3)",
+      "summary": "Developer Hub: TIBCO Software Catalog \u2014 continued (part 3).",
+      "filename": "156-developer-hub-tibco-software-catalog-p3.md",
+      "approx_tokens": 3974,
+      "source_pages": [
+        "Subsystems/platform-devhub/User-Guide/importing-component-using-import-flows.htm",
+        "Subsystems/platform-devhub/User-Guide/configurable-import-flow-groups.htm"
+      ]
+    },
+    {
+      "seq": 157,
+      "slug": "developer-hub-tibco-software-catalog-p4",
+      "title": "Developer Hub: TIBCO Software Catalog (Part 4)",
+      "summary": "Developer Hub: TIBCO Software Catalog \u2014 continued (part 4).",
+      "filename": "157-developer-hub-tibco-software-catalog-p4.md",
+      "approx_tokens": 3668,
+      "source_pages": [
+        "Subsystems/platform-devhub/User-Guide/marketplace.htm",
+        "Subsystems/platform-devhub/User-Guide/integration-topology.htm",
+        "Subsystems/platform-devhub/User-Guide/self-service-flows.htm"
+      ]
+    },
+    {
+      "seq": 158,
+      "slug": "developer-hub-tibco-software-catalog-p5",
+      "title": "Developer Hub: TIBCO Software Catalog (Part 5)",
+      "summary": "Developer Hub: TIBCO Software Catalog \u2014 continued (part 5).",
+      "filename": "158-developer-hub-tibco-software-catalog-p5.md",
+      "approx_tokens": 3757,
+      "source_pages": [
+        "Subsystems/platform-devhub/User-Guide/Common-Searching-and-Managing-Features-in-the-Catalog.htm",
+        "Subsystems/platform-devhub/User-Guide/Managing-Software-Catalog-Entities.htm",
+        "Subsystems/platform-devhub/User-Guide/Viewing-and-Managing-Systems-in-the-Catalog.htm",
+        "Subsystems/platform-devhub/User-Guide/Viewing-and-Managing-Domains-in-the-Catalog.htm",
+        "Subsystems/platform-devhub/User-Guide/Viewing-and-Managing-Components-in-the-Catalog.htm",
+        "Subsystems/platform-devhub/User-Guide/Viewing-and-Managing-Resources-in-the-Catalog.htm"
+      ]
+    },
+    {
+      "seq": 159,
+      "slug": "developer-hub-tibco-software-catalog-p6",
+      "title": "Developer Hub: TIBCO Software Catalog (Part 6)",
+      "summary": "Developer Hub: TIBCO Software Catalog \u2014 continued (part 6).",
+      "filename": "159-developer-hub-tibco-software-catalog-p6.md",
+      "approx_tokens": 3905,
+      "source_pages": [
+        "Subsystems/platform-devhub/User-Guide/Viewing-and-Managing-APIs.htm",
+        "Subsystems/platform-devhub/User-Guide/Viewing-and-Managing-Templates-in-the-Catalog.htm",
+        "Subsystems/platform-devhub/User-Guide/Viewing-and-Managing-Groups-in-the-Catalog.htm",
+        "Subsystems/platform-devhub/User-Guide/Viewing-and-Managing-Users-in-the-Catalog.htm",
+        "Subsystems/platform-devhub/User-Guide/Viewing-and-Managing-Locations-in-the-Catalog.htm",
+        "Subsystems/platform-devhub/User-Guide/TIBCO-Platform-App-Linking.htm"
+      ]
+    },
+    {
+      "seq": 160,
+      "slug": "developer-hub-tibco-software-catalog-p7",
+      "title": "Developer Hub: TIBCO Software Catalog (Part 7)",
+      "summary": "Developer Hub: TIBCO Software Catalog \u2014 continued (part 7).",
+      "filename": "160-developer-hub-tibco-software-catalog-p7.md",
+      "approx_tokens": 2391,
+      "source_pages": [
+        "Subsystems/platform-devhub/User-Guide/GitHub-Actions-Plugin-CI-CD.htm",
+        "Subsystems/platform-devhub/User-Guide/mcp-catalog.htm"
+      ]
+    },
+    {
+      "seq": 161,
+      "slug": "developer-hub-viewing-and-managing-docs",
+      "title": "Developer Hub: Viewing and Managing Docs",
+      "summary": "In the TIBCO Developer Hub , you can view and manage all the technical documentation of entities in Docs .",
+      "filename": "161-developer-hub-viewing-and-managing-docs.md",
+      "approx_tokens": 351,
+      "source_pages": [
+        "Subsystems/platform-devhub/User-Guide/Viewing-and-Managing-Docs.htm"
+      ]
+    }
+  ]
+}

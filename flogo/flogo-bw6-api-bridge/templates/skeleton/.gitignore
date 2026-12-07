@@ -1,0 +1,8 @@
+# Build output of ./run-bridge.sh (executables, platform zips, EARs, test logs)
+/build/
+# Eclipse metadata of the generated BW6 workspace
+/generated/bw-workspace/.metadata/
+# Local CLI downloads
+/software/
+/workspaces/
+.DS_Store

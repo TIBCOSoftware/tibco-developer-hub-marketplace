@@ -1,0 +1,7 @@
+# Never commit real credentials or environment-specific reports
+tibco-platform.env
+*.env
+!*.env.example
+tibco-rca-reports/
+*.bak
+__pycache__/

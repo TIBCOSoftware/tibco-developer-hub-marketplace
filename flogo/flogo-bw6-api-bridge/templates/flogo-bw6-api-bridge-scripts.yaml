@@ -1,0 +1,306 @@
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+metadata:
+  name: flogo-bw6-api-bridge-scripts
+  title: Flogo and BW6 API Bridge Scripts
+  description: >-
+    Show the scripts and commands that bridge an API from the catalog between a Flogo app and a BW6 app, ready to
+    copy and paste. Choose the direction and the steps to run. Nothing is created in git.
+  tags:
+    - flogo
+    - bw6
+    - better-together
+    - api-bridge
+    - openapi
+spec:
+  owner: group:default/flogo-bw6-api-bridge
+  type: service
+
+  parameters:
+    - title: Choose the API and the direction
+      required:
+        - api
+        - direction
+      properties:
+        api:
+          title: API
+          type: string
+          description: >-
+            The OpenAPI (Swagger) API to bridge, for example bridge-message-api. The bridge covers the GET, POST,
+            PUT, PATCH and DELETE operations of its first path that have a user field.
+          ui:field: EntityPicker
+          ui:autofocus: true
+          ui:options:
+            allowArbitraryValues: false
+            defaultKind: API
+            catalogFilter:
+              kind: API
+              spec.type: openapi
+        direction:
+          title: Bridge direction
+          type: string
+          description: The entry app implements the API and calls the other app, which implements the same API.
+          default: flogo-to-bw6
+          enum:
+            - flogo-to-bw6
+            - bw6-to-flogo
+          enumNames:
+            - 'Flogo to BW6: Caller -> Flogo app -> BW6 app'
+            - 'BW6 to Flogo: Caller -> BW6 app -> Flogo app'
+          ui:widget: radio
+
+    - title: Choose the commands
+      description: >-
+        ./run-bridge.sh runs the selected steps in one go, in this order. Undeploy is a separate command.
+      properties:
+        design:
+          title: Design
+          type: boolean
+          description: Generate the Flogo app and the BW6 app from the API
+          default: true
+        build:
+          title: Build
+          type: boolean
+          description: Build the Flogo executable and the BW6 EAR
+          default: true
+        testLocal:
+          title: Test locally
+          type: boolean
+          description: Run both apps on this machine and call every bridged operation
+          default: false
+        deploy:
+          title: Deploy
+          type: boolean
+          description: Deploy both apps to the TIBCO Platform and call the bridge there
+          default: false
+        undeploy:
+          title: Undeploy
+          type: boolean
+          description: Delete the apps and their builds from the TIBCO Platform
+          default: false
+
+    - title: TIBCO Platform (for Deploy and Undeploy)
+      description: >-
+        Written to bridge.conf, where you can also set them later. Deploy and Undeploy need the tibcop profile and
+        the dataplane.
+      properties:
+        tpProfile:
+          title: tibcop profile
+          type: string
+          description: The TIBCO Platform CLI (tibcop) profile to deploy with
+          pattern: '^[A-Za-z0-9_.-]*$'
+        tpDataplane:
+          title: Dataplane
+          type: string
+          description: The name of the dataplane to deploy the apps to
+          pattern: '^[A-Za-z0-9 _.-]*$'
+        namePrefix:
+          title: App name prefix
+          type: string
+          description: The apps are deployed as <prefix>-<app> on the path /<prefix>/<app>
+          default: fbbt
+          maxLength: 12
+          pattern: '^[a-z0-9]([a-z0-9-]*[a-z0-9])?$'
+
+  steps:
+    - id: fetch-api
+      name: Fetch the API
+      action: catalog:fetch
+      input:
+        entityRef: ${{ parameters.api }}
+        defaultKind: API
+
+    - id: scripts
+      name: Fetch the bridge scripts
+      action: fetch:plain
+      input:
+        url: ./scripts
+
+    # Reads each bridge script, keyed by its path in the bridge folder; the setup script writes them in this order.
+    # Keep this list in sync with templates/scripts/ (bridge-scripts/README.md is left out on purpose).
+    - id: read
+      name: Read the bridge scripts
+      action: tibco:extract-parameters
+      input:
+        failOnError: true
+        extractParameters:
+          run-bridge.sh: { type: file, filePath: run-bridge.sh, regex: { regexPattern: '[\s\S]+' } }
+          bridge-scripts/0-common-script-functions.sh: { type: file, filePath: bridge-scripts/0-common-script-functions.sh, regex: { regexPattern: '[\s\S]+' } }
+          bridge-scripts/1-design-flogo-app.sh: { type: file, filePath: bridge-scripts/1-design-flogo-app.sh, regex: { regexPattern: '[\s\S]+' } }
+          bridge-scripts/2-design-bw-app.sh: { type: file, filePath: bridge-scripts/2-design-bw-app.sh, regex: { regexPattern: '[\s\S]+' } }
+          bridge-scripts/3-build-flogo-app.sh: { type: file, filePath: bridge-scripts/3-build-flogo-app.sh, regex: { regexPattern: '[\s\S]+' } }
+          bridge-scripts/4-build-bw-app.sh: { type: file, filePath: bridge-scripts/4-build-bw-app.sh, regex: { regexPattern: '[\s\S]+' } }
+          bridge-scripts/5-test-local.sh: { type: file, filePath: bridge-scripts/5-test-local.sh, regex: { regexPattern: '[\s\S]+' } }
+          bridge-scripts/6-deploy-flogo-app.sh: { type: file, filePath: bridge-scripts/6-deploy-flogo-app.sh, regex: { regexPattern: '[\s\S]+' } }
+          bridge-scripts/7-deploy-bwce-app.sh: { type: file, filePath: bridge-scripts/7-deploy-bwce-app.sh, regex: { regexPattern: '[\s\S]+' } }
+          bridge-scripts/8-test-platform.sh: { type: file, filePath: bridge-scripts/8-test-platform.sh, regex: { regexPattern: '[\s\S]+' } }
+          bridge-scripts/9-undeploy-apps.sh: { type: file, filePath: bridge-scripts/9-undeploy-apps.sh, regex: { regexPattern: '[\s\S]+' } }
+          bridge-scripts/bridge_flogo_bw.sh: { type: file, filePath: bridge-scripts/bridge_flogo_bw.sh, regex: { regexPattern: '[\s\S]+' } }
+          bridge-scripts/bridge_bw_flogo.sh: { type: file, filePath: bridge-scripts/bridge_bw_flogo.sh, regex: { regexPattern: '[\s\S]+' } }
+
+  # Both texts set the same variables: each output text is rendered on its own.
+  output:
+    text:
+      - title: Commands
+        default: true
+        content: |
+          {%- set bw6ToFlogo = parameters.direction == 'bw6-to-flogo' %}
+          {%- set apiName = parameters.api | parseEntityRef | pick('name') %}
+          {%- set folder = apiName + '-' + parameters.direction %}
+          {%- set yamlApi = ((steps['fetch-api'].output.entity.spec.definition or '{') | trim | first) != '{' %}
+          {%- set runMain = parameters.design or parameters.build or parameters.testLocal or parameters.deploy %}
+          {%- set platformMissing = (parameters.deploy or parameters.undeploy) and not (parameters.tpProfile and parameters.tpDataplane) -%}
+          **${{ 'BW6 to Flogo' if bw6ToFlogo else 'Flogo to BW6' }} API Bridge** for `${{ parameters.api }}`:
+          ${{ 'Caller → BW6 app → Flogo app → "Hello BW" → BW6 app → Caller' if bw6ToFlogo else 'Caller → Flogo app → BW6 app → "Hello Flogo" → Flogo app → Caller' }}
+
+          Nothing is created in git. The **Setup script** tab holds the bridge scripts, the API definition and the
+          settings: save it as a file and run it to create the bridge folder, then run the commands below.
+
+          #### 1. Create the bridge folder
+
+          Copy the script on the **Setup script** tab and save it as `setup-bridge.sh` in the folder where you want
+          the bridge. On macOS, `pbpaste` writes the copied script to the file; on Linux, paste it into the file
+          with your editor.
+
+          ```bash
+          pbpaste > setup-bridge.sh
+          bash setup-bridge.sh
+          ```
+
+          The script creates the folder `${{ folder }}` with `run-bridge.sh`, `bridge.conf`, the API definition and
+          the bridge scripts. Running it again overwrites these files and keeps the apps in `generated/` and `build/`.
+          {%- if runMain %}
+
+          #### 2. Run the bridge
+
+          The command runs these steps:
+          {% if parameters.design %}
+          - **Design**: generate the Flogo app and the BW6 app into `generated/`
+          {%- endif %}
+          {%- if parameters.build %}
+          - **Build**: build the Flogo executable and the BW6 EAR into `build/`
+          {%- endif %}
+          {%- if parameters.testLocal %}
+          - **Test locally**: run both apps on this machine and call every bridged operation
+          {%- endif %}
+          {%- if parameters.deploy %}
+          - **Deploy**: deploy both apps to the TIBCO Platform and call the bridge there
+          {%- endif %}
+
+          ```bash
+          cd ${{ folder }}
+          ./run-bridge.sh${{ '' if parameters.design else ' --skip-design' }}${{ '' if parameters.build else ' --skip-build' }}${{ ' --test-local' if parameters.testLocal else '' }}${{ ' --deploy' if parameters.deploy else '' }}
+          ```
+
+          When the command finishes, it prints how to open the Flogo app in Visual Studio Code and the BW6 app in
+          TIBCO Business Studio. After you change an app there, run the command again without **Design**.
+          {%- if parameters.deploy and not parameters.build %}
+
+          > **Deploy without Build** deploys the apps from an earlier run that built *and* deployed: only such a run
+          > builds the Flogo app for the TIBCO Platform.
+          {%- elif parameters.testLocal and not parameters.build %}
+
+          > **Test locally without Build** tests the apps from an earlier build.
+          {%- endif %}
+          {%- endif %}
+          {%- if parameters.undeploy %}
+
+          #### ${{ '3' if runMain else '2' }}. Undeploy the bridge
+
+          Delete the apps and their builds from the TIBCO Platform:
+
+          ```bash
+          cd ${{ folder }}
+          ./run-bridge.sh --undeploy
+          ```
+          {%- elif parameters.deploy %}
+
+          To delete the bridge from the TIBCO Platform later, run `./run-bridge.sh --undeploy`.
+          {%- endif %}
+          {%- if not runMain and not parameters.undeploy %}
+
+          > **No command selected.** Run the template again and select at least one command, or run
+          > `./run-bridge.sh --help` in the bridge folder to see all options.
+          {%- endif %}
+          {%- if platformMissing %}
+
+          > **Set the TIBCO Platform settings first.** Deploy and Undeploy need a tibcop profile and a dataplane: set
+          > `TIBCOP_PROFILE` and `TIBCOP_DATAPLANE` in `bridge.conf`, or add `--profile <name> --dataplane <name>` to
+          > the command.
+          {%- endif %}
+
+          #### Prerequisites
+
+          - macOS or Linux with `bash`, `jq` and `curl`
+          {%- if parameters.design %}
+          - Design: the TIBCO Flogo extension for Visual Studio Code, and TIBCO BusinessWorks 6.12 or later (`bwdesign`)
+          {%- endif %}
+          {%- if parameters.build %}
+          - Build: the TIBCO Flogo app build CLI (`flogobuild`) and `bwdesign`
+          {%- endif %}
+          {%- if parameters.testLocal %}
+          - Test locally: `bwadmin` from TIBCO BusinessWorks 6
+          {%- endif %}
+          {%- if parameters.deploy or parameters.undeploy %}
+          - Deploy and Undeploy: the TIBCO Platform CLI (`tibcop`) with a logged-in profile, and `yq` v4
+          {%- elif yamlApi %}
+          - `yq` v4, to convert the YAML API definition to JSON
+          {%- endif %}
+
+          The scripts find the CLIs in their default locations; to use other locations, set them in `bridge.conf`.
+          The [Flogo & BW6: Better Together documentation](/docs/default/system/flogo-bw6-api-bridge) describes the API
+          contract and the TIBCO Platform details.
+
+      - title: Setup script
+        content: |
+          {%- set bw6ToFlogo = parameters.direction == 'bw6-to-flogo' %}
+          {%- set apiName = parameters.api | parseEntityRef | pick('name') %}
+          {%- set folder = apiName + '-' + parameters.direction %}
+          {%- set definition = steps['fetch-api'].output.entity.spec.definition or '' %}
+          {%- set apiFile = 'api/' + apiName + ('.json' if ((definition or '{') | trim | first) == '{' else '.yaml') -%}
+          Save this script as `setup-bridge.sh` and run it with `bash setup-bridge.sh` (see the **Commands** tab).
+
+          `````bash
+          #!/bin/bash
+          # Creates the ${{ 'BW6 to Flogo' if bw6ToFlogo else 'Flogo to BW6' }} API Bridge for ${{ parameters.api }} in the folder ./${{ folder }}
+          # Shown by the TIBCO Developer Hub template "Flogo and BW6 API Bridge Scripts". Run it with: bash setup-bridge.sh
+          set -euo pipefail
+
+          mkdir -p '${{ folder }}/api' '${{ folder }}/bridge-scripts'
+          cd '${{ folder }}'
+
+          cat > bridge.conf <<'__BRIDGE_FILE__'
+          # Settings for ./run-bridge.sh, written by the TIBCO Developer Hub template "Flogo and BW6 API Bridge Scripts".
+          # Options on the ./run-bridge.sh command line override these settings.
+
+          # Bridge direction: ${{ 'BW6 to Flogo' if bw6ToFlogo else 'Flogo to BW6' }}
+          BRIDGE_SCRIPT=${{ 'bridge_bw_flogo.sh' if bw6ToFlogo else 'bridge_flogo_bw.sh' }}
+          # API definition (${{ parameters.api }})
+          API_FILE=${{ apiFile }}
+
+          # TIBCO Platform settings, required for --deploy and --undeploy
+          TIBCOP_PROFILE="${{ parameters.tpProfile or '' }}"
+          TIBCOP_DATAPLANE="${{ parameters.tpDataplane or '' }}"
+          # App names on the TIBCO Platform: <prefix>-<app>
+          NAME_PREFIX="${{ parameters.namePrefix or 'fbbt' }}"
+
+          # CLI locations. When these are not set, the bridge scripts detect them.
+          # BWDESIGN_CLI="$TIBCO_HOME/bw/6.12/bin/bwdesign"
+          # FDA_CLI="$HOME/.vscode/extensions/tibco.flogo-<version>/bin/flogodesign-cli"
+          # FLOGOBUILD_CLI="$HOME/tools/TIB_flogo-app-build-cli_<version>/<os>_<arch>/flogobuild"
+          __BRIDGE_FILE__
+
+          cat > '${{ apiFile }}' <<'__BRIDGE_FILE__'
+          ${{ definition | trim }}
+          __BRIDGE_FILE__
+          {%- for path, content in steps.read.output %}
+
+          cat > '${{ path }}' <<'__BRIDGE_FILE__'
+          ${{ content[0] | trim }}
+          __BRIDGE_FILE__
+          {%- endfor %}
+
+          chmod +x run-bridge.sh bridge-scripts/*.sh
+          echo "Created the ${{ 'BW6 to Flogo' if bw6ToFlogo else 'Flogo to BW6' }} API Bridge in $(pwd)"
+          echo "Next: cd ${{ folder }}, then run the commands on the Commands tab"
+          `````

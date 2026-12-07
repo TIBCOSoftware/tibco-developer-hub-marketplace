@@ -1,0 +1,24 @@
+{
+  "mcpServers": {
+    "ControlPlaneMcp": {
+      "type": "http",
+      "url": "${PLATFORM_BASE_URL}/cp/mcp",
+      "headers": { "Authorization": "Bearer ${PLATFORM_TOKEN}" }
+    },
+    "ObservabilityMcp": {
+      "type": "http",
+      "url": "${PLATFORM_BASE_URL}/o11y/mcp",
+      "headers": { "Authorization": "Bearer ${PLATFORM_TOKEN}" }
+    },
+    "FlogoCapabilityMcp": {
+      "type": "http",
+      "url": "${PLATFORM_BASE_URL}/flogo/mcp",
+      "headers": { "Authorization": "Bearer ${PLATFORM_TOKEN}" }
+    },
+    "BWCapabilityMcp": {
+      "type": "http",
+      "url": "${PLATFORM_BASE_URL}/bw/mcp",
+      "headers": { "Authorization": "Bearer ${PLATFORM_TOKEN}" }
+    }
+  }
+}
