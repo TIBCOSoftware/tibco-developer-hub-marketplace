@@ -25,6 +25,7 @@ the TIBCO Platform. Each app is a regular project that you can open in its own d
 | `flogo-bw6-api-bridge-scripts` | Template | **Flogo and BW6 API Bridge Scripts**: shows the scripts and commands for either direction, without a repository |
 | `bridge-message-api` | API | Sample API: `POST /message` with the user in the JSON body |
 | `bridge-message-methods-api` | API | Sample API: `GET`, `POST`, `PUT`, `PATCH` and `DELETE` on `/message` |
+| `bridge-customer-api`, `bridge-order-api`, `bridge-inventory-api`, `bridge-payment-api`, `bridge-logistics-api` | API | Sample APIs of increasing complexity, see [Sample APIs](sample-apis.md) |
 | `flogo-bw6-api-bridge` | System | This documentation |
 
 ## The two bridges
@@ -50,8 +51,8 @@ For every bridged operation, the entry app calls the other app with the same HTT
 2. **Choose the API**: select an OpenAPI API from the catalog.
 
   !!! tip "Just trying it out?"
-      Select one of the sample APIs that the Marketplace entry installs: `bridge-message-api` or
-      `bridge-message-methods-api`.
+      Select `bridge-message-api` or `bridge-message-methods-api`. These sample APIs bridge end to end. The other
+      sample APIs design only the Flogo app, see [Sample APIs](sample-apis.md).
 
 3. **Describe the bridge**: the name, description, owner and (optional) system of the new component.
 4. **TIBCO Platform (optional)**: the `tibcop` profile, the dataplane and the app name prefix for `--deploy`. You can
@@ -150,6 +151,10 @@ The bridge covers one resource path: the first path of the API without path para
 The reply is `{"message": "..."}`. The scripts skip the other operations and paths with a warning, and stop with an
 error when the API has no operation that follows this contract.
 
+The BW6 app needs these fields in the schemas of the API: `message` in the reply, and for the BW6 to Flogo bridge
+also `user` in the request body. When a bridged operation lacks one, the scripts stop before the design with an error
+that names the operation and the field. To design and build only the Flogo app, run `./run-bridge.sh --only flogo`.
+
 !!! info "Supported formats"
     The API definition can be Swagger 2.0 or OpenAPI 3, in JSON or YAML (`run-bridge.sh` converts YAML to JSON
     with `yq`).
@@ -183,7 +188,8 @@ exist are upgraded. The public endpoint works with both the Traefik and the ngin
 
 ## Limitations
 
-- The bridge covers one resource path and one request field (`user`). The reply text is fixed.
+- The bridge covers one resource path and one request field (`user`). The reply text is fixed. APIs with other
+  schemas, like five of the [sample APIs](sample-apis.md), get only the Flogo app.
 - The generated apps are a starting point. Open them in Visual Studio Code and TIBCO Business Studio to add your
   business logic.
 

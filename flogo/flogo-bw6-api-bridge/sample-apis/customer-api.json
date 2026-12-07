@@ -1,0 +1,228 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Customer API",
+    "description": "Creates and retrieves customers. Builds on the Message API with a path parameter, a nested object, an enum, formats and error responses.",
+    "version": "1.0.0"
+  },
+  "schemes": [
+    "http"
+  ],
+  "basePath": "/",
+  "produces": [
+    "application/json"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "tags": [
+    {
+      "name": "customers",
+      "description": "Customer records"
+    }
+  ],
+  "paths": {
+    "/customers": {
+      "post": {
+        "tags": [
+          "customers"
+        ],
+        "operationId": "createCustomer",
+        "summary": "Create a customer",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/CustomerRequest"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Customer created.",
+            "schema": {
+              "$ref": "#/definitions/Customer"
+            }
+          },
+          "400": {
+            "description": "The request is invalid.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        }
+      }
+    },
+    "/customers/{customerId}": {
+      "get": {
+        "tags": [
+          "customers"
+        ],
+        "operationId": "getCustomer",
+        "summary": "Get a customer by ID",
+        "parameters": [
+          {
+            "name": "customerId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "Customer identifier, e.g. C-1001."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Customer found.",
+            "schema": {
+              "$ref": "#/definitions/Customer"
+            }
+          },
+          "404": {
+            "description": "No customer with this ID.",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "CustomerRequest": {
+      "type": "object",
+      "required": [
+        "firstName",
+        "lastName",
+        "email"
+      ],
+      "properties": {
+        "firstName": {
+          "type": "string",
+          "maxLength": 50,
+          "example": "Ada"
+        },
+        "lastName": {
+          "type": "string",
+          "maxLength": 50,
+          "example": "Lovelace"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "example": "ada@example.com"
+        },
+        "phone": {
+          "type": "string",
+          "example": "+31 20 123 4567"
+        },
+        "customerType": {
+          "type": "string",
+          "enum": [
+            "individual",
+            "business"
+          ],
+          "default": "individual"
+        },
+        "address": {
+          "$ref": "#/definitions/Address"
+        }
+      }
+    },
+    "Customer": {
+      "type": "object",
+      "required": [
+        "id",
+        "firstName",
+        "lastName",
+        "email",
+        "customerType",
+        "createdAt"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "example": "C-1001"
+        },
+        "firstName": {
+          "type": "string",
+          "example": "Ada"
+        },
+        "lastName": {
+          "type": "string",
+          "example": "Lovelace"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "example": "ada@example.com"
+        },
+        "phone": {
+          "type": "string",
+          "example": "+31 20 123 4567"
+        },
+        "customerType": {
+          "type": "string",
+          "enum": [
+            "individual",
+            "business"
+          ]
+        },
+        "address": {
+          "$ref": "#/definitions/Address"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "example": "2026-11-24T10:15:00Z"
+        }
+      }
+    },
+    "Address": {
+      "type": "object",
+      "required": [
+        "street",
+        "city",
+        "country"
+      ],
+      "properties": {
+        "street": {
+          "type": "string",
+          "example": "Damrak 1"
+        },
+        "city": {
+          "type": "string",
+          "example": "Amsterdam"
+        },
+        "postalCode": {
+          "type": "string",
+          "example": "1012 LG"
+        },
+        "country": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 2,
+          "description": "ISO 3166-1 alpha-2 country code.",
+          "example": "NL"
+        }
+      }
+    },
+    "Error": {
+      "type": "object",
+      "required": [
+        "code",
+        "message"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "example": "CUSTOMER_NOT_FOUND"
+        },
+        "message": {
+          "type": "string",
+          "example": "No customer with ID C-1001."
+        }
+      }
+    }
+  }
+}

@@ -84,10 +84,17 @@ copy_doc() {  # $1 = source file, $2 = destination name, $3 = skills folder to p
   sed -e "s#\](skills/#](${3}/#g" -e "s#\`skills/#\`${3}/#g" "$SRC/$1" > "$out"
 }
 
+show() {  # $1 = path under ROOT ('' = ROOT itself), printed so that it can be pasted into a shell from any folder
+  if [ "$MODE" = user ]; then printf '%s' "~${1:+/$1}"; return; fi
+  local p="$ROOT${1:+/$1}"
+  case "$p" in *[[:space:]]*) printf '"%s"' "$p" ;; *) printf '%s' "$p" ;; esac
+}
+
 echo "Installing TIBCO Platform Skill Library ($MODE) into $ROOT"
 for t in "${TARGETS[@]}"; do install_skills "$t"; done
 
 PRIMARY="${TARGETS[0]}"
+HELPERS="$PRIMARY/tibco-platform-connect/scripts"
 if [ "$MODE" = project ]; then
   copy_doc AGENTS.md AGENTS.md "$PRIMARY"
   CLAUDE_DIR="$PRIMARY"; for t in "${TARGETS[@]}"; do [ "$t" = .claude/skills ] && CLAUDE_DIR="$t"; done
@@ -103,7 +110,8 @@ if [ "$MODE" = project ]; then
   for pat in tibco-platform.env tibco-rca-reports/; do
     grep -qxF "$pat" "$ROOT/.gitignore" || { echo "$pat" >> "$ROOT/.gitignore"; echo "  added  $pat to .gitignore"; }
   done
-  ENV_HINT="cp tibco-platform.env.example tibco-platform.env   # then fill in PLATFORM_BASE_URL and PLATFORM_TOKEN"
+  ENV_HINT="cd $(show '') && cp tibco-platform.env.example tibco-platform.env   # then fill in PLATFORM_BASE_URL and PLATFORM_TOKEN"
+  START_HINT="Start your AI tool in $ROOT"
 else
   CFG="${XDG_CONFIG_HOME:-$HOME/.config}/tibco-platform"
   mkdir -p "$CFG"
@@ -112,14 +120,20 @@ else
     echo "  added  $CFG/tibco-platform.env (mode 600)"
   fi
   ENV_HINT="edit $CFG/tibco-platform.env   # fill in PLATFORM_BASE_URL and PLATFORM_TOKEN"
+  START_HINT="Start your AI tool in any project"
 fi
+
+echo
+echo "The skills are in these folders. Their names start with a dot, so ls and the Finder hide them"
+echo "(use ls -a, or Cmd+Shift+. in the Finder):"
+for t in "${TARGETS[@]}"; do echo "  $(show "$t")"; done
 
 cat <<EOF
 
 Next steps
   1. In TIBCO Control Plane: Settings > enable the MCP servers, then Settings > OAuth Token > Generate.
   2. $ENV_HINT
-  3. Test:  source $( [ "$MODE" = user ] && echo "~" || echo "." )/$PRIMARY/tibco-platform-connect/scripts/preflight.sh && tp_status
-  4. Optional — native MCP tools:  python3 $( [ "$MODE" = user ] && echo "~" || echo "." )/$PRIMARY/tibco-platform-connect/scripts/mcp_config.py --tool <your-tool>
-  5. Start your AI tool and ask: "Give me an overview of my TIBCO Platform".
+  3. Test:  source $(show "$HELPERS/preflight.sh") && tp_status
+  4. Optional — native MCP tools:  python3 $(show "$HELPERS/mcp_config.py") --tool <your-tool>
+  5. $START_HINT and ask: "Give me an overview of my TIBCO Platform".
 EOF

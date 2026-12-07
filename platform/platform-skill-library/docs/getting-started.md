@@ -54,6 +54,20 @@ Commit the skills to share them with your team; every engineer then only needs t
 This adds the skills to `~/.agents/skills/` and `~/.claude/skills/` and creates
 `~/.config/tibco-platform/tibco-platform.env` (readable only by you).
 
+!!! info "Where the files are"
+    The connection helper `preflight.sh`, which every skill and the steps below use, is in the
+    `tibco-platform-connect` skill:
+
+    | Install | `preflight.sh` |
+    |---------|----------------|
+    | `--project <your-project>` | `<your-project>/.agents/skills/tibco-platform-connect/scripts/preflight.sh` |
+    | `--user` | `~/.agents/skills/tibco-platform-connect/scripts/preflight.sh` |
+
+    With `--for claude` it is under `.claude/skills/` instead, with `--for copilot` under
+    `.github/skills/` (project) or `~/.copilot/skills/` (user). Folders whose name starts with a dot
+    are hidden: list them with `ls -a`, or press **Cmd+Shift+.** in the macOS Finder. `install.sh`
+    prints the full paths when it finishes.
+
 Options:
 
 | Option | Effect |
@@ -85,8 +99,9 @@ Options:
 
   !!! note "Create the env file"
       ```bash
-      cp tibco-platform.env.example tibco-platform.env     # project install
-      # user install: edit ~/.config/tibco-platform/tibco-platform.env
+      cd /path/to/your/project                             # project install: the project, not the library
+      cp tibco-platform.env.example tibco-platform.env
+      # user install: edit ~/.config/tibco-platform/tibco-platform.env instead
       ```
 
   !!! note "tibco-platform.env"
@@ -102,15 +117,17 @@ Options:
     without a path or trailing slash. Variables already exported in your shell take precedence over
     the file. Details: [Connecting](connecting.md).
 
-4. **Test it** in a terminal:
+4. **Test it** in a terminal, in your project folder:
 
   !!! note "Test the connection"
       ```bash
-      source .agents/skills/tibco-platform-connect/scripts/preflight.sh   # or ~/.agents/skills/… or .claude/skills/…
+      source .agents/skills/tibco-platform-connect/scripts/preflight.sh     # project install
+      # user install:  source ~/.agents/skills/tibco-platform-connect/scripts/preflight.sh
       tp_status
       tp_mcp cp listDataplanes '{}'
       ```
 
+    Source the script (do not run it): it defines the `tp_*` commands in your current shell.
     `tp_status` shows what is configured (never the token itself); the last command should list your
     data planes. If it fails, see [Troubleshooting](connecting.md#troubleshooting).
 
@@ -120,6 +137,7 @@ Options:
   !!! note "Write the MCP configuration for your tool"
       ```bash
       python3 .agents/skills/tibco-platform-connect/scripts/mcp_config.py --tool <your-tool> --write
+      # user install:  python3 ~/.agents/skills/tibco-platform-connect/scripts/mcp_config.py …
       ```
 
     See [Using with your AI tool](ai-tools.md) for the value of `--tool` and how to start your tool so
@@ -127,8 +145,15 @@ Options:
 
 ## 4. First prompts
 
-Start your AI tool in the project (after `source …/preflight.sh` if you connected MCP natively) and
-try:
+Start your AI tool in your project folder. If you connected the MCP servers natively (step 3.5),
+start it from a terminal in which you sourced `preflight.sh`, so that it sees the token:
+
+!!! note "Start your AI tool with the token"
+    ```bash
+    source .agents/skills/tibco-platform-connect/scripts/preflight.sh && copilot   # or claude, codex, gemini, …
+    ```
+
+Then try:
 
 !!! note "Prompt 1 — see what you have"
     ```

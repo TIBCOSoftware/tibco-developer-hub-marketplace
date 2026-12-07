@@ -39,3 +39,118 @@ spec:
   system: flogo-bw6-api-bridge
   definition:
     $text: ./message-methods-api.json
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: bridge-customer-api
+  title: Bridge Customer API
+  description: >-
+    Level 2 sample API for the Flogo and BW6 API Bridge: creates and retrieves customers. Adds a path parameter, a
+    nested object, an enum, formats and error responses to the Message API. It does not follow the bridge contract
+    (user in the request, message in the reply), so the bridge scripts design only its Flogo app, with --only
+    flogo.
+  tags:
+    - flogo
+    - bw6
+    - api-bridge
+    - sample
+spec:
+  type: openapi
+  lifecycle: experimental
+  owner: group:default/flogo-bw6-api-bridge
+  system: flogo-bw6-api-bridge
+  definition:
+    $text: ./customer-api.json
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: bridge-order-api
+  title: Bridge Order API
+  description: >-
+    Level 3 sample API for the Flogo and BW6 API Bridge: places, lists, updates and cancels orders. Adds arrays of
+    objects, query and header parameters, pagination, reusable parameters and response headers. It does not follow
+    the bridge contract (user in the request, message in the reply), so the bridge scripts design only its Flogo
+    app, with --only flogo.
+  tags:
+    - flogo
+    - bw6
+    - api-bridge
+    - sample
+spec:
+  type: openapi
+  lifecycle: experimental
+  owner: group:default/flogo-bw6-api-bridge
+  system: flogo-bw6-api-bridge
+  definition:
+    $text: ./order-api.json
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: bridge-inventory-api
+  title: Bridge Inventory API
+  description: >-
+    Level 4 sample API for the Flogo and BW6 API Bridge: manages products and stock levels across warehouses. Adds
+    API-key security, a base path, PATCH, optimistic locking with ETag and If-Match, allOf composition, maps and
+    read-only fields. It does not follow the bridge contract (user in the request, message in the reply), so the
+    bridge scripts design only its Flogo app, with --only flogo.
+  tags:
+    - flogo
+    - bw6
+    - api-bridge
+    - sample
+spec:
+  type: openapi
+  lifecycle: experimental
+  owner: group:default/flogo-bw6-api-bridge
+  system: flogo-bw6-api-bridge
+  definition:
+    $text: ./inventory-api.json
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: bridge-payment-api
+  title: Bridge Payment API
+  description: >-
+    Level 5 sample API for the Flogo and BW6 API Bridge: authorizes, captures, cancels and refunds payments. Adds
+    OAuth2 scopes, idempotency keys, polymorphic payment methods (discriminator), money in minor units, cursor
+    pagination and problem details. It does not follow the bridge contract (user in the request, message in the
+    reply), so the bridge scripts design only its Flogo app, with --only flogo.
+  tags:
+    - flogo
+    - bw6
+    - api-bridge
+    - sample
+spec:
+  type: openapi
+  lifecycle: experimental
+  owner: group:default/flogo-bw6-api-bridge
+  system: flogo-bw6-api-bridge
+  definition:
+    $text: ./payment-api.json
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: bridge-logistics-api
+  title: Bridge Logistics API
+  description: >-
+    Level 6 sample API for the Flogo and BW6 API Bridge: books and tracks shipments. Adds alternative security
+    schemes, file upload and binary download, polymorphic tracking events, nested arrays (GeoJSON), asynchronous
+    batch jobs, webhooks and vendor extensions. It does not follow the bridge contract (user in the request,
+    message in the reply), so the bridge scripts design only its Flogo app, with --only flogo.
+  tags:
+    - flogo
+    - bw6
+    - api-bridge
+    - sample
+spec:
+  type: openapi
+  lifecycle: experimental
+  owner: group:default/flogo-bw6-api-bridge
+  system: flogo-bw6-api-bridge
+  definition:
+    $text: ./logistics-api.json

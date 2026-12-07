@@ -124,5 +124,9 @@ The bridge covers one resource path of the API: the first path without path para
 The reply is `{"message": "..."}`. The scripts skip the other operations and paths with a warning, and stop with an
 error when the API has no operation that follows this contract.
 
+The BW6 app needs these fields in the schemas of the API: `message` in the reply, and for the BW6 to Flogo bridge
+also `user` in the request body. When a bridged operation lacks one, the scripts stop before the design with an error
+that names the operation and the field. To design and build only the Flogo app, run `./run-bridge.sh --only flogo`.
+
 !!! info "Supported formats"
     The API definition can be Swagger 2.0 or OpenAPI 3, in JSON or YAML.

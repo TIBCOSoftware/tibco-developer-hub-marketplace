@@ -3,6 +3,7 @@ site_description: 'TIBCO Flogo and BW6, better together: templates that bridge a
 
 nav:
   - Introduction: index.md
+  - Sample APIs: sample-apis.md
 
 plugins:
   - techdocs-core

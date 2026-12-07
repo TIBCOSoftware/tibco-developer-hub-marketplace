@@ -30,6 +30,7 @@ API_FILE=$(abs_path "$API_FILE")
 BWDESIGN_CLI=$(resolve_cli "$BWDESIGN_CLI")
 validate_api "$API_FILE"
 parse_api "$API_FILE"
+require_bw_contract "$ROLE" "$API_FILE"
 [[ -n "$BW_APP" ]] || BW_APP="${API_NAME}BW"
 BW_VERSION="1.0.0"
 BW_PACKAGE=$(printf '%s' "$BW_APP" | tr '[:upper:]' '[:lower:]')

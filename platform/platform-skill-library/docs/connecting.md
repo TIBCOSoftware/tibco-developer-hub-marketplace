@@ -30,7 +30,9 @@ Everything is configured with environment variables, typically from a `tibco-pla
 | `TP_ENV_FILE` | no | explicit path of the env file to load |
 
 The agent runs `source <skills-dir>/tibco-platform-connect/scripts/preflight.sh` at the start of a
-task. It loads the **first** env file it finds — `$TP_ENV_FILE`, then `tibco-platform.env` in the
+task, where `<skills-dir>` is the folder you installed the skills into: `.agents/skills` in your
+project, or `~/.agents/skills` after `install.sh --user`. It loads the **first** env file it
+finds — `$TP_ENV_FILE`, then `tibco-platform.env` in the
 current folder or any parent folder, then `~/.config/tibco-platform/tibco-platform.env` — and
 variables already exported in your shell always win. It then defines the helpers `tp_status`,
 `tp_mcp`, `tp_api`, `tp_cli_check` and `tp_kube_check`.

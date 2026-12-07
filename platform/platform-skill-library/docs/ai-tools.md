@@ -50,7 +50,7 @@ back to plain files and the `tp_mcp` / `tp_api` helpers.
       python3 .agents/skills/tibco-platform-connect/scripts/mcp_config.py --tool copilot --write --global   # every project
       ```
 
-3. Start with `source …/preflight.sh && copilot` and check the servers with `/mcp`.
+3. Start with `source .agents/skills/tibco-platform-connect/scripts/preflight.sh && copilot` and check the servers with `/mcp`.
 
 !!! info "Instructions and MCP configuration"
     `AGENTS.md` in the project is loaded as custom instructions. Copilot CLI does not read
@@ -61,7 +61,7 @@ back to plain files and the `tp_mcp` / `tp_api` helpers.
 The project skill folders are the same as for Copilot CLI. For MCP, use either:
 
 - `--tool copilot` → workspace-root `.mcp.json`, shared with Copilot CLI. Start VS Code from a
-  terminal after `source …/preflight.sh` (`code .`) so it sees `PLATFORM_TOKEN`.
+  terminal after `source .agents/skills/tibco-platform-connect/scripts/preflight.sh` (`code .`) so it sees `PLATFORM_TOKEN`.
 - `--tool vscode` → `.vscode/mcp.json`. VS Code prompts for the token once and keeps it in its
   secret storage, so no environment variable is needed — convenient when VS Code is started from the
   dock or start menu.
@@ -94,7 +94,7 @@ Then open **Chat: Open Customizations › MCP Servers** to start and trust the s
       python3 .agents/skills/tibco-platform-connect/scripts/mcp_config.py --tool codex --write
       ```
 
-3. Start with `source …/preflight.sh && codex`.
+3. Start with `source .agents/skills/tibco-platform-connect/scripts/preflight.sh && codex`.
 
 !!! warning "Codex runs commands in a sandbox"
     It does so by default. Network access to the Control Plane, the cluster and docs.tibco.com may
@@ -113,7 +113,7 @@ Then open **Chat: Open Customizations › MCP Servers** to start and trust the s
       ```
 
 3. The configuration uses `${env:PLATFORM_TOKEN}`. Start Cursor from a terminal after
-   `source …/preflight.sh` (`cursor .`), or export the variable in your shell profile. Enable the
+   `source .agents/skills/tibco-platform-connect/scripts/preflight.sh` (`cursor .`), or export the variable in your shell profile. Enable the
    servers under **Settings › MCP**.
 
 ## Gemini CLI
@@ -129,7 +129,7 @@ Then open **Chat: Open Customizations › MCP Servers** to start and trust the s
       python3 .agents/skills/tibco-platform-connect/scripts/mcp_config.py --tool gemini --write --global   # ~/.gemini/settings.json
       ```
 
-3. Start with `source …/preflight.sh && gemini` and check the servers with `/mcp`.
+3. Start with `source .agents/skills/tibco-platform-connect/scripts/preflight.sh && gemini` and check the servers with `/mcp`.
 
 ## Windsurf
 
@@ -168,7 +168,7 @@ the task. The helpers do the rest.
 An assistant that cannot run commands can still follow the skills: attach `AGENTS.md` and the
 relevant `SKILL.md` (for documentation questions, the `tibco-platform-docs` `SKILL.md` and the
 chapter files it points to). It will tell you which commands to run; run them in your terminal
-after `source …/preflight.sh` and paste back the **output**.
+after `source .agents/skills/tibco-platform-connect/scripts/preflight.sh` and paste back the **output**.
 
 !!! warning "Never paste the token"
     Paste command output only — never the token or the env file.

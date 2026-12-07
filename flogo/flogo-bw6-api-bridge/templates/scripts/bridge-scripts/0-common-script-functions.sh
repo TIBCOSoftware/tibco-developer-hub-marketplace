@@ -239,6 +239,50 @@ api_operations_text() {
   printf '%s' "$text"
 }
 
+# require_bw_contract <service|bridge> <api-file>: stops before bwdesign runs when the BW6 app cannot be
+# designed, because bwdesign fails late ("Node [...] not found in Target Model!") on a field the schema lacks.
+# The BW6 service app writes "message" into the reply; the BW6 bridge app writes "user" into the request.
+require_bw_contract() {
+  local entry method op_id user_in problem problems=""
+  for entry in "${OPERATIONS[@]}"; do
+    IFS='|' read -r method op_id user_in <<<"$entry"
+    problem=$(jq -r --arg path "${RESOURCE_PATH#/}" --arg method "$(printf '%s' "$method" | tr '[:upper:]' '[:lower:]')" \
+      --arg role "$1" --arg user_in "$user_in" --arg request "$REQUEST_FIELD" --arg reply "$REPLY_FIELD" '
+      . as $root
+      | def deref:
+          if type == "object" and (.["$ref"] | type) == "string" and (.["$ref"] | startswith("#/"))
+          then . as $p | (($root | getpath($p["$ref"] | ltrimstr("#/") | split("/"))) // $p)
+          else . end;
+        def has_field($f):
+          deref | (((.properties // {}) | has($f)) or any((.allOf // [])[]; has_field($f)));
+        def json_schema:
+          deref | if .schema != null then .schema
+          else [(.content // {}) | to_entries[] | select(.key | test("json")) | .value.schema] | first end;
+      (.paths | to_entries[] | select((.key | ltrimstr("/")) == $path) | .value) as $item
+      | $item[$method] as $op
+      | ([($item.parameters // [])[] | deref] + [($op.parameters // [])[] | deref]) as $params
+      | ([$params[] | select(.in? == "body") | json_schema] + [($op.requestBody // empty) | json_schema]
+         | map(select(. != null))) as $bodies
+      | ([($op.responses // {}) | to_entries[] | select(.key | test("^2")) | .value | json_schema]
+         | map(select(. != null))) as $replies
+      | [ (if $role == "bridge" and $user_in == "body" and (any($bodies[]; has_field($request)) | not)
+           then "the request body has no \"\($request)\" field" else empty end),
+          (if $role == "service" and (any($replies[]; has_field($reply)) | not)
+           then "the reply has no \"\($reply)\" field" else empty end) ]
+      | join(", ")
+    ' "$2") || die "Could not read the operations of the API definition: $2"
+    [[ -z "$problem" ]] || problems+=$'\n'"  $method $RESOURCE_PATH: $problem"
+  done
+  [[ -z "$problems" ]] && return 0
+  if [[ $1 == service ]]; then
+    problem="The BW6 app replies {\"$REPLY_FIELD\": \"...\"}"
+  else
+    problem="The BW6 app sends {\"$REQUEST_FIELD\": \"...\"} to the Flogo app"
+  fi
+  die "The API does not follow the bridge contract, so the BW6 app cannot be designed:$problems
+$problem, and the API has no such field. To design only the Flogo app, run with --only flogo."
+}
+
 # op_word <METHOD>: capitalized method name (GET -> Get), used in activity names.
 op_word() {
   printf '%s%s' "$(printf '%s' "${1:0:1}" | tr '[:lower:]' '[:upper:]')" \
@@ -1073,6 +1117,9 @@ bridge_parse_options() {
   FLOGOBUILD_CLI=$(resolve_cli "$FLOGOBUILD_CLI")
   validate_api "$API_FILE"
   parse_api "$API_FILE"
+  if [[ $do_design == true && $do_bw == true ]]; then
+    if [[ $ENTRY == flogo ]]; then require_bw_contract service "$API_FILE"; else require_bw_contract bridge "$API_FILE"; fi
+  fi
   # The step scripts parse the API again; parse_api reported the skipped operations already.
   export BRIDGE_API_REPORTED=1
 }

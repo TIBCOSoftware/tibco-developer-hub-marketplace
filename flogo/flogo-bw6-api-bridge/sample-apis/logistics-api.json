@@ -1,0 +1,2968 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Logistics API",
+    "description": "Books and tracks multi-package shipments, quotes rates, handles customs, documents and labels, runs asynchronous batch bookings and manages webhook subscriptions. Adds two alternative security schemes (OAuth2 authorization code or partner API key), file upload (multipart/form-data), binary downloads with several media types, polymorphic tracking events, a location hierarchy, nested arrays (GeoJSON coordinates), deep object graphs, maps, allOf composition, 202 Accepted with async job polling, shared parameters and responses, and vendor extensions.",
+    "version": "3.4.0",
+    "contact": {
+      "name": "Logistics Integration Team",
+      "email": "integration@example.com"
+    },
+    "license": {
+      "name": "Apache 2.0",
+      "url": "https://www.apache.org/licenses/LICENSE-2.0"
+    },
+    "x-api-id": "logistics-shipments",
+    "x-audience": "partner"
+  },
+  "schemes": [
+    "https",
+    "http"
+  ],
+  "basePath": "/logistics/v3",
+  "produces": [
+    "application/json"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "securityDefinitions": {
+    "oauth2": {
+      "type": "oauth2",
+      "flow": "accessCode",
+      "authorizationUrl": "https://auth.example.com/oauth2/authorize",
+      "tokenUrl": "https://auth.example.com/oauth2/token",
+      "scopes": {
+        "shipments:read": "Read shipments, tracking, routes and documents",
+        "shipments:write": "Book, change and cancel shipments",
+        "documents:write": "Upload shipment documents",
+        "webhooks:manage": "Manage webhook subscriptions"
+      }
+    },
+    "partnerKey": {
+      "type": "apiKey",
+      "in": "header",
+      "name": "X-Partner-Key"
+    }
+  },
+  "security": [
+    {
+      "oauth2": [
+        "shipments:read"
+      ]
+    },
+    {
+      "partnerKey": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "shipments",
+      "description": "Shipment booking and lifecycle"
+    },
+    {
+      "name": "packages",
+      "description": "Packages within a shipment"
+    },
+    {
+      "name": "tracking",
+      "description": "Tracking events and routes"
+    },
+    {
+      "name": "documents",
+      "description": "Shipping documents and labels"
+    },
+    {
+      "name": "rates",
+      "description": "Rate quotes"
+    },
+    {
+      "name": "batches",
+      "description": "Asynchronous bulk booking"
+    },
+    {
+      "name": "webhooks",
+      "description": "Event subscriptions"
+    },
+    {
+      "name": "locations",
+      "description": "Hubs, depots, service points and lockers"
+    }
+  ],
+  "paths": {
+    "/shipments": {
+      "post": {
+        "tags": [
+          "shipments"
+        ],
+        "operationId": "createShipment",
+        "summary": "Book a shipment",
+        "security": [
+          {
+            "oauth2": [
+              "shipments:write"
+            ]
+          },
+          {
+            "partnerKey": []
+          }
+        ],
+        "x-rate-limit": {
+          "requestsPerMinute": 120
+        },
+        "parameters": [
+          {
+            "$ref": "#/parameters/IdempotencyKey"
+          },
+          {
+            "$ref": "#/parameters/CorrelationId"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ShipmentRequest"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Shipment booked.",
+            "headers": {
+              "Location": {
+                "type": "string"
+              },
+              "X-Correlation-ID": {
+                "type": "string"
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/Shipment"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/responses/UnprocessableEntity"
+          },
+          "429": {
+            "$ref": "#/responses/TooManyRequests"
+          },
+          "503": {
+            "$ref": "#/responses/ServiceUnavailable"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "shipments"
+        ],
+        "operationId": "listShipments",
+        "summary": "Search shipments",
+        "parameters": [
+          {
+            "$ref": "#/parameters/CorrelationId"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "description": "Comma-separated statuses, e.g. draft,booked. Allowed values: draft, booked, pickedUp, inTransit, outForDelivery, delivered, exception, returned, cancelled."
+          },
+          {
+            "name": "carrier",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "dhl",
+              "ups",
+              "fedex",
+              "postnl",
+              "dpd"
+            ]
+          },
+          {
+            "name": "originCountry",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "pattern": "^[A-Z]{2}$"
+          },
+          {
+            "name": "destinationCountry",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "pattern": "^[A-Z]{2}$"
+          },
+          {
+            "name": "createdFrom",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "createdTo",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "reference",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "description": "Shipper reference, e.g. an order ID."
+          },
+          {
+            "$ref": "#/parameters/Fields"
+          },
+          {
+            "$ref": "#/parameters/PageToken"
+          },
+          {
+            "$ref": "#/parameters/PageSize"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of shipments.",
+            "headers": {
+              "X-RateLimit-Remaining": {
+                "type": "integer",
+                "format": "int32"
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/ShipmentPage"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/responses/Unauthorized"
+          },
+          "429": {
+            "$ref": "#/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/shipments/{shipmentId}": {
+      "get": {
+        "tags": [
+          "shipments"
+        ],
+        "operationId": "getShipment",
+        "summary": "Get a shipment",
+        "parameters": [
+          {
+            "$ref": "#/parameters/ShipmentId"
+          },
+          {
+            "$ref": "#/parameters/CorrelationId"
+          },
+          {
+            "$ref": "#/parameters/Fields"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Shipment found.",
+            "headers": {
+              "ETag": {
+                "type": "string"
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/Shipment"
+            }
+          },
+          "401": {
+            "$ref": "#/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/responses/NotFound"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "shipments"
+        ],
+        "operationId": "updateShipment",
+        "summary": "Change a booked shipment before pickup",
+        "security": [
+          {
+            "oauth2": [
+              "shipments:write"
+            ]
+          },
+          {
+            "partnerKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/parameters/ShipmentId"
+          },
+          {
+            "$ref": "#/parameters/CorrelationId"
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ShipmentUpdate"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Shipment updated.",
+            "schema": {
+              "$ref": "#/definitions/Shipment"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/responses/Conflict"
+          },
+          "412": {
+            "description": "The If-Match ETag is stale.",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "shipments"
+        ],
+        "operationId": "cancelShipment",
+        "summary": "Cancel a shipment before pickup",
+        "security": [
+          {
+            "oauth2": [
+              "shipments:write"
+            ]
+          },
+          {
+            "partnerKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/parameters/ShipmentId"
+          },
+          {
+            "$ref": "#/parameters/CorrelationId"
+          },
+          {
+            "name": "reason",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "customerRequest",
+              "duplicate",
+              "addressIssue",
+              "other"
+            ]
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Shipment cancelled."
+          },
+          "401": {
+            "$ref": "#/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/responses/Conflict"
+          }
+        }
+      }
+    },
+    "/shipments/{shipmentId}/packages": {
+      "post": {
+        "tags": [
+          "packages"
+        ],
+        "operationId": "addPackage",
+        "summary": "Add a package to a shipment",
+        "security": [
+          {
+            "oauth2": [
+              "shipments:write"
+            ]
+          },
+          {
+            "partnerKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/parameters/ShipmentId"
+          },
+          {
+            "$ref": "#/parameters/CorrelationId"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/Package"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Package added.",
+            "schema": {
+              "$ref": "#/definitions/Package"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/responses/Conflict"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "packages"
+        ],
+        "operationId": "listPackages",
+        "summary": "List the packages of a shipment",
+        "parameters": [
+          {
+            "$ref": "#/parameters/ShipmentId"
+          },
+          {
+            "$ref": "#/parameters/CorrelationId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Packages.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Package"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/shipments/{shipmentId}/packages/{packageId}": {
+      "delete": {
+        "tags": [
+          "packages"
+        ],
+        "operationId": "removePackage",
+        "summary": "Remove a package from a shipment",
+        "security": [
+          {
+            "oauth2": [
+              "shipments:write"
+            ]
+          },
+          {
+            "partnerKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/parameters/ShipmentId"
+          },
+          {
+            "$ref": "#/parameters/PackageId"
+          },
+          {
+            "$ref": "#/parameters/CorrelationId"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Package removed."
+          },
+          "401": {
+            "$ref": "#/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/responses/NotFound"
+          },
+          "409": {
+            "description": "The last package of a shipment cannot be removed.",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        }
+      }
+    },
+    "/shipments/{shipmentId}/tracking": {
+      "get": {
+        "tags": [
+          "tracking"
+        ],
+        "operationId": "getTracking",
+        "summary": "Get the tracking history of a shipment",
+        "parameters": [
+          {
+            "$ref": "#/parameters/ShipmentId"
+          },
+          {
+            "$ref": "#/parameters/CorrelationId"
+          },
+          {
+            "$ref": "#/parameters/AcceptLanguage"
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time",
+            "description": "Only events after this moment."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tracking history, newest event first.",
+            "headers": {
+              "Content-Language": {
+                "type": "string"
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/TrackingHistory"
+            }
+          },
+          "401": {
+            "$ref": "#/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/shipments/{shipmentId}/route": {
+      "get": {
+        "tags": [
+          "tracking"
+        ],
+        "operationId": "getRoute",
+        "summary": "Get the planned and actual route of a shipment",
+        "parameters": [
+          {
+            "$ref": "#/parameters/ShipmentId"
+          },
+          {
+            "$ref": "#/parameters/CorrelationId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Route with GeoJSON geometry.",
+            "schema": {
+              "$ref": "#/definitions/Route"
+            }
+          },
+          "401": {
+            "$ref": "#/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/shipments/{shipmentId}/documents": {
+      "post": {
+        "tags": [
+          "documents"
+        ],
+        "operationId": "uploadDocument",
+        "summary": "Upload a shipping document (invoice, packing list, certificate)",
+        "consumes": [
+          "multipart/form-data"
+        ],
+        "security": [
+          {
+            "oauth2": [
+              "documents:write"
+            ]
+          },
+          {
+            "partnerKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/parameters/ShipmentId"
+          },
+          {
+            "$ref": "#/parameters/CorrelationId"
+          },
+          {
+            "name": "file",
+            "in": "formData",
+            "required": true,
+            "type": "file",
+            "description": "PDF, PNG or JPEG, at most 10 MB."
+          },
+          {
+            "name": "documentType",
+            "in": "formData",
+            "required": true,
+            "type": "string",
+            "enum": [
+              "commercialInvoice",
+              "packingList",
+              "certificateOfOrigin",
+              "dangerousGoodsDeclaration",
+              "other"
+            ]
+          },
+          {
+            "name": "description",
+            "in": "formData",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Document stored.",
+            "schema": {
+              "$ref": "#/definitions/Document"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/responses/NotFound"
+          },
+          "413": {
+            "description": "The file is larger than 10 MB.",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "415": {
+            "description": "Unsupported file type.",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "documents"
+        ],
+        "operationId": "listDocuments",
+        "summary": "List the documents of a shipment",
+        "parameters": [
+          {
+            "$ref": "#/parameters/ShipmentId"
+          },
+          {
+            "$ref": "#/parameters/CorrelationId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Documents.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Document"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/shipments/{shipmentId}/label": {
+      "get": {
+        "tags": [
+          "documents"
+        ],
+        "operationId": "getLabel",
+        "summary": "Download the shipping label",
+        "produces": [
+          "application/pdf",
+          "image/png",
+          "application/octet-stream"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/parameters/ShipmentId"
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "pdf",
+              "png",
+              "zpl"
+            ],
+            "default": "pdf",
+            "description": "zpl is returned as application/octet-stream."
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "A4",
+              "A6",
+              "4x6"
+            ],
+            "default": "A6"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The label file.",
+            "headers": {
+              "Content-Disposition": {
+                "type": "string"
+              }
+            },
+            "schema": {
+              "type": "file"
+            }
+          },
+          "401": {
+            "$ref": "#/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/responses/NotFound"
+          },
+          "409": {
+            "description": "The label is not available yet (shipment not booked).",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        }
+      }
+    },
+    "/rates/quotes": {
+      "post": {
+        "tags": [
+          "rates"
+        ],
+        "operationId": "quoteRates",
+        "summary": "Get rate quotes from all carriers",
+        "parameters": [
+          {
+            "$ref": "#/parameters/CorrelationId"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/RateRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Quotes, cheapest first.",
+            "schema": {
+              "$ref": "#/definitions/RateQuoteList"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/responses/Unauthorized"
+          },
+          "422": {
+            "$ref": "#/responses/UnprocessableEntity"
+          },
+          "429": {
+            "$ref": "#/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/batches": {
+      "post": {
+        "tags": [
+          "batches"
+        ],
+        "operationId": "createBatch",
+        "summary": "Book up to 500 shipments asynchronously",
+        "security": [
+          {
+            "oauth2": [
+              "shipments:write"
+            ]
+          },
+          {
+            "partnerKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/parameters/IdempotencyKey"
+          },
+          {
+            "$ref": "#/parameters/CorrelationId"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/BatchRequest"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Batch accepted; poll the Location URL for progress.",
+            "headers": {
+              "Location": {
+                "type": "string"
+              },
+              "Retry-After": {
+                "type": "integer",
+                "format": "int32"
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/BatchJob"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/responses/Unauthorized"
+          },
+          "413": {
+            "description": "More than 500 shipments.",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "429": {
+            "$ref": "#/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/batches/{batchId}": {
+      "get": {
+        "tags": [
+          "batches"
+        ],
+        "operationId": "getBatch",
+        "summary": "Get the progress and results of a batch",
+        "parameters": [
+          {
+            "name": "batchId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "$ref": "#/parameters/CorrelationId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Batch status.",
+            "headers": {
+              "Retry-After": {
+                "type": "integer",
+                "format": "int32",
+                "description": "Present while the batch is still running."
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/BatchJob"
+            }
+          },
+          "401": {
+            "$ref": "#/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/webhooks": {
+      "post": {
+        "tags": [
+          "webhooks"
+        ],
+        "operationId": "createWebhook",
+        "summary": "Subscribe to shipment events",
+        "security": [
+          {
+            "oauth2": [
+              "webhooks:manage"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/parameters/CorrelationId"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/WebhookRequest"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Subscription created.",
+            "schema": {
+              "$ref": "#/definitions/Webhook"
+            }
+          },
+          "400": {
+            "$ref": "#/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/responses/Conflict"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "webhooks"
+        ],
+        "operationId": "listWebhooks",
+        "summary": "List webhook subscriptions",
+        "security": [
+          {
+            "oauth2": [
+              "webhooks:manage"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/parameters/CorrelationId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Subscriptions.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Webhook"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/webhooks/{webhookId}": {
+      "delete": {
+        "tags": [
+          "webhooks"
+        ],
+        "operationId": "deleteWebhook",
+        "summary": "Delete a webhook subscription",
+        "security": [
+          {
+            "oauth2": [
+              "webhooks:manage"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "webhookId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "$ref": "#/parameters/CorrelationId"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Subscription deleted."
+          },
+          "401": {
+            "$ref": "#/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/locations": {
+      "get": {
+        "tags": [
+          "locations"
+        ],
+        "operationId": "searchLocations",
+        "summary": "Find hubs, depots, service points and lockers near a point",
+        "parameters": [
+          {
+            "$ref": "#/parameters/CorrelationId"
+          },
+          {
+            "$ref": "#/parameters/AcceptLanguage"
+          },
+          {
+            "name": "lat",
+            "in": "query",
+            "required": true,
+            "type": "number",
+            "format": "double",
+            "minimum": -90,
+            "maximum": 90
+          },
+          {
+            "name": "lon",
+            "in": "query",
+            "required": true,
+            "type": "number",
+            "format": "double",
+            "minimum": -180,
+            "maximum": 180
+          },
+          {
+            "name": "radiusKm",
+            "in": "query",
+            "required": false,
+            "type": "number",
+            "format": "float",
+            "minimum": 0.1,
+            "maximum": 100,
+            "default": 5
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "description": "Comma-separated location types, e.g. hub,depot. Allowed values: hub, depot, servicePoint, locker."
+          },
+          {
+            "name": "includeChildren",
+            "in": "query",
+            "required": false,
+            "type": "boolean",
+            "default": false,
+            "description": "Return the location hierarchy (e.g. a hub with its depots and service points)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Locations ordered by distance.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Location"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/responses/Unauthorized"
+          }
+        }
+      }
+    }
+  },
+  "parameters": {
+    "ShipmentId": {
+      "name": "shipmentId",
+      "in": "path",
+      "required": true,
+      "type": "string",
+      "format": "uuid"
+    },
+    "PackageId": {
+      "name": "packageId",
+      "in": "path",
+      "required": true,
+      "type": "string",
+      "pattern": "^PKG-[0-9]{8}$"
+    },
+    "CorrelationId": {
+      "name": "X-Correlation-ID",
+      "in": "header",
+      "required": false,
+      "type": "string",
+      "format": "uuid"
+    },
+    "IdempotencyKey": {
+      "name": "Idempotency-Key",
+      "in": "header",
+      "required": true,
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 64
+    },
+    "AcceptLanguage": {
+      "name": "Accept-Language",
+      "in": "header",
+      "required": false,
+      "type": "string",
+      "default": "en",
+      "description": "Language for event and location descriptions, e.g. nl, de, en."
+    },
+    "Fields": {
+      "name": "fields",
+      "in": "query",
+      "required": false,
+      "type": "string",
+      "description": "Sparse fieldset as a comma-separated list, e.g. id,status,trackingNumber."
+    },
+    "PageToken": {
+      "name": "pageToken",
+      "in": "query",
+      "required": false,
+      "type": "string"
+    },
+    "PageSize": {
+      "name": "pageSize",
+      "in": "query",
+      "required": false,
+      "type": "integer",
+      "format": "int32",
+      "minimum": 1,
+      "maximum": 250,
+      "default": 50
+    }
+  },
+  "responses": {
+    "BadRequest": {
+      "description": "The request is malformed.",
+      "schema": {
+        "$ref": "#/definitions/Problem"
+      }
+    },
+    "Unauthorized": {
+      "description": "Missing or invalid credentials.",
+      "headers": {
+        "WWW-Authenticate": {
+          "type": "string"
+        }
+      },
+      "schema": {
+        "$ref": "#/definitions/Problem"
+      }
+    },
+    "Forbidden": {
+      "description": "The credentials lack the required scope or partner entitlement.",
+      "schema": {
+        "$ref": "#/definitions/Problem"
+      }
+    },
+    "NotFound": {
+      "description": "The resource does not exist.",
+      "schema": {
+        "$ref": "#/definitions/Problem"
+      }
+    },
+    "Conflict": {
+      "description": "The resource is in a state that does not allow this action, or the idempotency key was reused with a different body.",
+      "schema": {
+        "$ref": "#/definitions/Problem"
+      }
+    },
+    "UnprocessableEntity": {
+      "description": "The request fails business validation, e.g. an undeliverable address or a missing customs declaration.",
+      "schema": {
+        "$ref": "#/definitions/Problem"
+      }
+    },
+    "TooManyRequests": {
+      "description": "Rate limit exceeded.",
+      "headers": {
+        "Retry-After": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "X-RateLimit-Limit": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "X-RateLimit-Remaining": {
+          "type": "integer",
+          "format": "int32"
+        }
+      },
+      "schema": {
+        "$ref": "#/definitions/Problem"
+      }
+    },
+    "ServiceUnavailable": {
+      "description": "The carrier is temporarily unavailable.",
+      "headers": {
+        "Retry-After": {
+          "type": "integer",
+          "format": "int32"
+        }
+      },
+      "schema": {
+        "$ref": "#/definitions/Problem"
+      }
+    }
+  },
+  "definitions": {
+    "ShipmentRequest": {
+      "type": "object",
+      "required": [
+        "shipper",
+        "recipient",
+        "packages",
+        "service"
+      ],
+      "properties": {
+        "reference": {
+          "type": "string",
+          "maxLength": 50,
+          "example": "ORD-2026-000123"
+        },
+        "shipper": {
+          "$ref": "#/definitions/Party"
+        },
+        "recipient": {
+          "$ref": "#/definitions/Party"
+        },
+        "returnTo": {
+          "$ref": "#/definitions/Party"
+        },
+        "packages": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "items": {
+            "$ref": "#/definitions/Package"
+          }
+        },
+        "service": {
+          "$ref": "#/definitions/ServiceSelection"
+        },
+        "customs": {
+          "$ref": "#/definitions/CustomsDeclaration"
+        },
+        "options": {
+          "$ref": "#/definitions/ShipmentOptions"
+        },
+        "tags": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "metadata": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "Shipment": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ShipmentRequest"
+        },
+        {
+          "type": "object",
+          "required": [
+            "id",
+            "status",
+            "createdAt"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid",
+              "readOnly": true
+            },
+            "status": {
+              "$ref": "#/definitions/ShipmentStatus"
+            },
+            "trackingNumber": {
+              "type": "string",
+              "readOnly": true,
+              "example": "3SABCD1234567"
+            },
+            "carrierReference": {
+              "type": "string",
+              "readOnly": true
+            },
+            "labels": {
+              "type": "array",
+              "readOnly": true,
+              "items": {
+                "$ref": "#/definitions/LabelRef"
+              }
+            },
+            "charges": {
+              "type": "array",
+              "readOnly": true,
+              "items": {
+                "$ref": "#/definitions/Charge"
+              }
+            },
+            "totalCharge": {
+              "$ref": "#/definitions/Money"
+            },
+            "estimatedDelivery": {
+              "$ref": "#/definitions/TimeWindow"
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time",
+              "readOnly": true
+            },
+            "updatedAt": {
+              "type": "string",
+              "format": "date-time",
+              "readOnly": true
+            },
+            "links": {
+              "type": "object",
+              "readOnly": true,
+              "description": "Related resources keyed by relation, e.g. self, tracking, label.",
+              "additionalProperties": {
+                "$ref": "#/definitions/Link"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "ShipmentStatus": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "booked",
+        "pickedUp",
+        "inTransit",
+        "outForDelivery",
+        "delivered",
+        "exception",
+        "returned",
+        "cancelled"
+      ]
+    },
+    "ShipmentUpdate": {
+      "type": "object",
+      "description": "Only the supplied fields are changed.",
+      "properties": {
+        "recipient": {
+          "$ref": "#/definitions/Party"
+        },
+        "service": {
+          "$ref": "#/definitions/ServiceSelection"
+        },
+        "options": {
+          "$ref": "#/definitions/ShipmentOptions"
+        },
+        "metadata": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "ShipmentPage": {
+      "type": "object",
+      "required": [
+        "items"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Shipment"
+          }
+        },
+        "nextPageToken": {
+          "type": "string"
+        },
+        "totalSize": {
+          "type": "integer",
+          "format": "int64"
+        }
+      }
+    },
+    "Party": {
+      "type": "object",
+      "required": [
+        "name",
+        "address"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "example": "Ada Lovelace"
+        },
+        "company": {
+          "type": "string",
+          "example": "Analytical Engines BV"
+        },
+        "email": {
+          "type": "string",
+          "format": "email"
+        },
+        "phone": {
+          "type": "string"
+        },
+        "taxId": {
+          "type": "string",
+          "description": "VAT, EORI or other tax ID required for customs."
+        },
+        "address": {
+          "$ref": "#/definitions/Address"
+        }
+      }
+    },
+    "Address": {
+      "type": "object",
+      "required": [
+        "lines",
+        "city",
+        "countryCode"
+      ],
+      "properties": {
+        "lines": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "items": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "example": [
+            "Damrak 1",
+            "3rd floor"
+          ]
+        },
+        "city": {
+          "type": "string",
+          "example": "Amsterdam"
+        },
+        "region": {
+          "type": "string"
+        },
+        "postalCode": {
+          "type": "string",
+          "example": "1012 LG"
+        },
+        "countryCode": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$",
+          "example": "NL"
+        },
+        "residential": {
+          "type": "boolean",
+          "default": false
+        },
+        "geo": {
+          "$ref": "#/definitions/GeoPoint"
+        }
+      }
+    },
+    "GeoPoint": {
+      "type": "object",
+      "required": [
+        "lat",
+        "lon"
+      ],
+      "properties": {
+        "lat": {
+          "type": "number",
+          "format": "double",
+          "minimum": -90,
+          "maximum": 90,
+          "example": 52.3731
+        },
+        "lon": {
+          "type": "number",
+          "format": "double",
+          "minimum": -180,
+          "maximum": 180,
+          "example": 4.8922
+        }
+      }
+    },
+    "Package": {
+      "type": "object",
+      "required": [
+        "weight",
+        "dimensions"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "readOnly": true,
+          "pattern": "^PKG-[0-9]{8}$"
+        },
+        "reference": {
+          "type": "string"
+        },
+        "packaging": {
+          "type": "string",
+          "enum": [
+            "box",
+            "envelope",
+            "pallet",
+            "tube",
+            "custom"
+          ],
+          "default": "box"
+        },
+        "weight": {
+          "$ref": "#/definitions/Measure"
+        },
+        "dimensions": {
+          "$ref": "#/definitions/Dimensions"
+        },
+        "declaredValue": {
+          "$ref": "#/definitions/Money"
+        },
+        "contents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/PackageItem"
+          }
+        }
+      }
+    },
+    "PackageItem": {
+      "type": "object",
+      "required": [
+        "description",
+        "quantity"
+      ],
+      "properties": {
+        "sku": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "quantity": {
+          "type": "integer",
+          "format": "int32",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "unitValue": {
+          "$ref": "#/definitions/Money"
+        },
+        "unitWeight": {
+          "$ref": "#/definitions/Measure"
+        },
+        "hsCode": {
+          "type": "string",
+          "pattern": "^[0-9]{6,10}$",
+          "description": "Harmonized System tariff code."
+        },
+        "originCountry": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$"
+        }
+      }
+    },
+    "Measure": {
+      "type": "object",
+      "required": [
+        "value",
+        "unit"
+      ],
+      "properties": {
+        "value": {
+          "type": "number",
+          "format": "double",
+          "minimum": 0,
+          "maximum": 100000,
+          "exclusiveMinimum": true
+        },
+        "unit": {
+          "type": "string",
+          "enum": [
+            "g",
+            "kg",
+            "lb",
+            "oz"
+          ]
+        }
+      }
+    },
+    "Dimensions": {
+      "type": "object",
+      "required": [
+        "length",
+        "width",
+        "height",
+        "unit"
+      ],
+      "properties": {
+        "length": {
+          "type": "number",
+          "format": "double",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "width": {
+          "type": "number",
+          "format": "double",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "height": {
+          "type": "number",
+          "format": "double",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "unit": {
+          "type": "string",
+          "enum": [
+            "cm",
+            "in"
+          ]
+        }
+      }
+    },
+    "Money": {
+      "type": "object",
+      "required": [
+        "amount",
+        "currency"
+      ],
+      "properties": {
+        "amount": {
+          "type": "string",
+          "pattern": "^-?[0-9]+(\\.[0-9]{1,4})?$",
+          "description": "Decimal amount as a string to avoid floating-point rounding.",
+          "example": "24.95"
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$",
+          "example": "EUR"
+        }
+      }
+    },
+    "ServiceSelection": {
+      "type": "object",
+      "required": [
+        "serviceLevel"
+      ],
+      "properties": {
+        "carrier": {
+          "type": "string",
+          "enum": [
+            "dhl",
+            "ups",
+            "fedex",
+            "postnl",
+            "dpd"
+          ],
+          "description": "Omit to let the platform choose the cheapest carrier for the service level."
+        },
+        "serviceLevel": {
+          "type": "string",
+          "enum": [
+            "economy",
+            "standard",
+            "express",
+            "sameDay"
+          ]
+        },
+        "pickupDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "pickupWindow": {
+          "$ref": "#/definitions/TimeWindow"
+        },
+        "deliveryWindow": {
+          "$ref": "#/definitions/TimeWindow"
+        },
+        "rateQuoteId": {
+          "type": "string",
+          "description": "Book at the price of an earlier quote."
+        }
+      }
+    },
+    "ShipmentOptions": {
+      "type": "object",
+      "properties": {
+        "signatureRequired": {
+          "type": "boolean",
+          "default": false
+        },
+        "saturdayDelivery": {
+          "type": "boolean",
+          "default": false
+        },
+        "insurance": {
+          "$ref": "#/definitions/Money"
+        },
+        "cashOnDelivery": {
+          "$ref": "#/definitions/Money"
+        },
+        "deliveryInstructions": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "notifications": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/NotificationPreference"
+          }
+        },
+        "dangerousGoods": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DangerousGoods"
+          }
+        }
+      }
+    },
+    "NotificationPreference": {
+      "type": "object",
+      "required": [
+        "channel",
+        "events"
+      ],
+      "properties": {
+        "channel": {
+          "type": "string",
+          "enum": [
+            "email",
+            "sms",
+            "push"
+          ]
+        },
+        "address": {
+          "type": "string",
+          "description": "Email address or phone number; defaults to the recipient's."
+        },
+        "events": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/definitions/EventType"
+          }
+        }
+      }
+    },
+    "DangerousGoods": {
+      "type": "object",
+      "required": [
+        "unNumber",
+        "hazardClass",
+        "quantity"
+      ],
+      "properties": {
+        "unNumber": {
+          "type": "string",
+          "pattern": "^UN[0-9]{4}$",
+          "example": "UN3481"
+        },
+        "hazardClass": {
+          "type": "string",
+          "example": "9"
+        },
+        "packingGroup": {
+          "type": "string",
+          "enum": [
+            "I",
+            "II",
+            "III"
+          ]
+        },
+        "quantity": {
+          "$ref": "#/definitions/Measure"
+        },
+        "properShippingName": {
+          "type": "string",
+          "example": "Lithium ion batteries packed with equipment"
+        }
+      }
+    },
+    "CustomsDeclaration": {
+      "type": "object",
+      "required": [
+        "contentType",
+        "incoterm",
+        "items"
+      ],
+      "properties": {
+        "contentType": {
+          "type": "string",
+          "enum": [
+            "merchandise",
+            "documents",
+            "gift",
+            "sample",
+            "returnedGoods"
+          ]
+        },
+        "incoterm": {
+          "type": "string",
+          "enum": [
+            "EXW",
+            "FCA",
+            "DAP",
+            "DDP"
+          ]
+        },
+        "invoiceNumber": {
+          "type": "string"
+        },
+        "invoiceDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "exporterReference": {
+          "type": "string"
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/PackageItem"
+          }
+        },
+        "duties": {
+          "type": "object",
+          "required": [
+            "payer"
+          ],
+          "properties": {
+            "payer": {
+              "type": "string",
+              "enum": [
+                "sender",
+                "recipient",
+                "thirdParty"
+              ]
+            },
+            "accountNumber": {
+              "type": "string"
+            }
+          }
+        },
+        "certifications": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "type",
+              "number"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "license",
+                  "certificate",
+                  "permit"
+                ]
+              },
+              "number": {
+                "type": "string"
+              },
+              "expiresOn": {
+                "type": "string",
+                "format": "date"
+              }
+            }
+          }
+        }
+      }
+    },
+    "TimeWindow": {
+      "type": "object",
+      "required": [
+        "from",
+        "to"
+      ],
+      "properties": {
+        "from": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "to": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "Charge": {
+      "type": "object",
+      "required": [
+        "type",
+        "amount"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "base",
+            "fuel",
+            "remoteArea",
+            "insurance",
+            "duties",
+            "tax",
+            "other"
+          ]
+        },
+        "description": {
+          "type": "string"
+        },
+        "amount": {
+          "$ref": "#/definitions/Money"
+        }
+      }
+    },
+    "LabelRef": {
+      "type": "object",
+      "required": [
+        "packageId",
+        "format",
+        "href"
+      ],
+      "properties": {
+        "packageId": {
+          "type": "string"
+        },
+        "format": {
+          "type": "string",
+          "enum": [
+            "pdf",
+            "png",
+            "zpl"
+          ]
+        },
+        "href": {
+          "type": "string",
+          "format": "uri"
+        }
+      }
+    },
+    "Link": {
+      "type": "object",
+      "required": [
+        "href"
+      ],
+      "properties": {
+        "href": {
+          "type": "string",
+          "format": "uri"
+        },
+        "method": {
+          "type": "string",
+          "enum": [
+            "GET",
+            "POST",
+            "PATCH",
+            "DELETE"
+          ],
+          "default": "GET"
+        },
+        "title": {
+          "type": "string"
+        }
+      }
+    },
+    "EventType": {
+      "type": "string",
+      "enum": [
+        "shipment.booked",
+        "shipment.pickedUp",
+        "shipment.inTransit",
+        "shipment.outForDelivery",
+        "shipment.delivered",
+        "shipment.exception",
+        "shipment.cancelled",
+        "batch.completed"
+      ]
+    },
+    "TrackingHistory": {
+      "type": "object",
+      "required": [
+        "shipmentId",
+        "currentStatus",
+        "events"
+      ],
+      "properties": {
+        "shipmentId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "trackingNumber": {
+          "type": "string"
+        },
+        "currentStatus": {
+          "$ref": "#/definitions/ShipmentStatus"
+        },
+        "estimatedDelivery": {
+          "$ref": "#/definitions/TimeWindow"
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/TrackingEvent"
+          }
+        }
+      }
+    },
+    "TrackingEvent": {
+      "type": "object",
+      "discriminator": "eventType",
+      "required": [
+        "eventType",
+        "occurredAt"
+      ],
+      "properties": {
+        "eventType": {
+          "type": "string",
+          "enum": [
+            "status",
+            "exception",
+            "delivery"
+          ]
+        },
+        "occurredAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "description": {
+          "type": "string",
+          "description": "Localized according to Accept-Language."
+        },
+        "packageId": {
+          "type": "string"
+        },
+        "location": {
+          "$ref": "#/definitions/EventLocation"
+        }
+      }
+    },
+    "StatusEvent": {
+      "x-discriminator-value": "status",
+      "allOf": [
+        {
+          "$ref": "#/definitions/TrackingEvent"
+        },
+        {
+          "type": "object",
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "$ref": "#/definitions/ShipmentStatus"
+            },
+            "facilityId": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "ExceptionEvent": {
+      "x-discriminator-value": "exception",
+      "allOf": [
+        {
+          "$ref": "#/definitions/TrackingEvent"
+        },
+        {
+          "type": "object",
+          "required": [
+            "exceptionCode",
+            "severity"
+          ],
+          "properties": {
+            "exceptionCode": {
+              "type": "string",
+              "enum": [
+                "addressIssue",
+                "recipientAbsent",
+                "damaged",
+                "customsHold",
+                "weatherDelay",
+                "refused"
+              ]
+            },
+            "severity": {
+              "type": "string",
+              "enum": [
+                "info",
+                "warning",
+                "critical"
+              ]
+            },
+            "actionRequired": {
+              "type": "boolean"
+            },
+            "expectedResolutionDate": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        }
+      ]
+    },
+    "DeliveryEvent": {
+      "x-discriminator-value": "delivery",
+      "allOf": [
+        {
+          "$ref": "#/definitions/TrackingEvent"
+        },
+        {
+          "type": "object",
+          "required": [
+            "receivedBy"
+          ],
+          "properties": {
+            "receivedBy": {
+              "type": "string"
+            },
+            "deliveredTo": {
+              "type": "string",
+              "enum": [
+                "recipient",
+                "neighbour",
+                "servicePoint",
+                "locker",
+                "safePlace"
+              ]
+            },
+            "proofOfDelivery": {
+              "type": "object",
+              "properties": {
+                "signatureImage": {
+                  "type": "string",
+                  "format": "byte",
+                  "description": "Base64-encoded PNG of the signature."
+                },
+                "photoUrls": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uri"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "EventLocation": {
+      "type": "object",
+      "properties": {
+        "city": {
+          "type": "string"
+        },
+        "countryCode": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$"
+        },
+        "geo": {
+          "$ref": "#/definitions/GeoPoint"
+        }
+      }
+    },
+    "Route": {
+      "type": "object",
+      "required": [
+        "shipmentId",
+        "geometry",
+        "legs"
+      ],
+      "properties": {
+        "shipmentId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "distanceKm": {
+          "type": "number",
+          "format": "double"
+        },
+        "geometry": {
+          "type": "object",
+          "description": "GeoJSON LineString of the route.",
+          "required": [
+            "type",
+            "coordinates"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "LineString"
+              ]
+            },
+            "coordinates": {
+              "type": "array",
+              "minItems": 2,
+              "description": "Positions as [longitude, latitude].",
+              "items": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "type": "number",
+                  "format": "double"
+                }
+              },
+              "example": [
+                [
+                  4.8922,
+                  52.3731
+                ],
+                [
+                  4.4777,
+                  51.9244
+                ]
+              ]
+            }
+          }
+        },
+        "legs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/RouteLeg"
+          }
+        }
+      }
+    },
+    "RouteLeg": {
+      "type": "object",
+      "required": [
+        "sequence",
+        "from",
+        "to",
+        "mode"
+      ],
+      "properties": {
+        "sequence": {
+          "type": "integer",
+          "format": "int32",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "from": {
+          "$ref": "#/definitions/EventLocation"
+        },
+        "to": {
+          "$ref": "#/definitions/EventLocation"
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "road",
+            "air",
+            "sea",
+            "rail"
+          ]
+        },
+        "carrier": {
+          "type": "string"
+        },
+        "plannedDeparture": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "actualDeparture": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "plannedArrival": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "actualArrival": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "Document": {
+      "type": "object",
+      "required": [
+        "id",
+        "documentType",
+        "fileName",
+        "contentType",
+        "sizeBytes",
+        "uploadedAt"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "documentType": {
+          "type": "string",
+          "enum": [
+            "commercialInvoice",
+            "packingList",
+            "certificateOfOrigin",
+            "dangerousGoodsDeclaration",
+            "other"
+          ]
+        },
+        "fileName": {
+          "type": "string",
+          "example": "invoice-ORD-2026-000123.pdf"
+        },
+        "contentType": {
+          "type": "string",
+          "example": "application/pdf"
+        },
+        "sizeBytes": {
+          "type": "integer",
+          "format": "int64",
+          "minimum": 0,
+          "maximum": 10485760
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "description": {
+          "type": "string"
+        },
+        "uploadedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "RateRequest": {
+      "type": "object",
+      "required": [
+        "origin",
+        "destination",
+        "packages"
+      ],
+      "properties": {
+        "origin": {
+          "$ref": "#/definitions/Address"
+        },
+        "destination": {
+          "$ref": "#/definitions/Address"
+        },
+        "packages": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/Package"
+          }
+        },
+        "shipDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "serviceLevels": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "economy",
+              "standard",
+              "express",
+              "sameDay"
+            ]
+          }
+        },
+        "options": {
+          "$ref": "#/definitions/ShipmentOptions"
+        }
+      }
+    },
+    "RateQuoteList": {
+      "type": "object",
+      "required": [
+        "quotes"
+      ],
+      "properties": {
+        "quotes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/RateQuote"
+          }
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "example": [
+            "fedex: no service to destination postal code"
+          ]
+        }
+      }
+    },
+    "RateQuote": {
+      "type": "object",
+      "required": [
+        "id",
+        "carrier",
+        "serviceLevel",
+        "totalCharge",
+        "expiresAt"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "carrier": {
+          "type": "string"
+        },
+        "serviceLevel": {
+          "type": "string"
+        },
+        "totalCharge": {
+          "$ref": "#/definitions/Money"
+        },
+        "charges": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Charge"
+          }
+        },
+        "transitDays": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "estimatedDelivery": {
+          "$ref": "#/definitions/TimeWindow"
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "BatchRequest": {
+      "type": "object",
+      "required": [
+        "shipments"
+      ],
+      "properties": {
+        "shipments": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 500,
+          "items": {
+            "$ref": "#/definitions/ShipmentRequest"
+          }
+        },
+        "callbackUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "Called with the BatchJob when the batch finishes."
+        },
+        "stopOnError": {
+          "type": "boolean",
+          "default": false
+        },
+        "labelFormat": {
+          "type": "string",
+          "enum": [
+            "pdf",
+            "png",
+            "zpl"
+          ],
+          "default": "pdf"
+        }
+      }
+    },
+    "BatchJob": {
+      "type": "object",
+      "required": [
+        "id",
+        "status",
+        "submittedAt",
+        "progress"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "queued",
+            "running",
+            "completed",
+            "completedWithErrors",
+            "failed"
+          ]
+        },
+        "submittedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "completedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "progress": {
+          "type": "object",
+          "required": [
+            "total",
+            "succeeded",
+            "failed"
+          ],
+          "properties": {
+            "total": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "succeeded": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "failed": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        },
+        "results": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/BatchItemResult"
+          }
+        }
+      }
+    },
+    "BatchItemResult": {
+      "type": "object",
+      "required": [
+        "index",
+        "outcome"
+      ],
+      "properties": {
+        "index": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Position of the shipment in the request."
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "created",
+            "failed",
+            "skipped"
+          ]
+        },
+        "shipmentId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "trackingNumber": {
+          "type": "string"
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/FieldError"
+          }
+        }
+      }
+    },
+    "WebhookRequest": {
+      "type": "object",
+      "required": [
+        "url",
+        "events"
+      ],
+      "properties": {
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "example": "https://partner.example.com/hooks/logistics"
+        },
+        "events": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/definitions/EventType"
+          }
+        },
+        "secret": {
+          "type": "string",
+          "minLength": 16,
+          "description": "Used to sign deliveries (HMAC-SHA256); never returned."
+        },
+        "headers": {
+          "type": "object",
+          "description": "Extra headers sent with every delivery.",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "active": {
+          "type": "boolean",
+          "default": true
+        }
+      }
+    },
+    "Webhook": {
+      "type": "object",
+      "required": [
+        "id",
+        "url",
+        "events",
+        "active",
+        "createdAt"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/EventType"
+          }
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "lastDelivery": {
+          "type": "object",
+          "properties": {
+            "at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "statusCode": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "succeeded": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "Location": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "type",
+        "address"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "example": "LOC-NL-AMS-0001"
+        },
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "hub",
+            "depot",
+            "servicePoint",
+            "locker"
+          ]
+        },
+        "address": {
+          "$ref": "#/definitions/Address"
+        },
+        "distanceKm": {
+          "type": "number",
+          "format": "double"
+        },
+        "capabilities": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "dropOff",
+              "pickUp",
+              "returns",
+              "dangerousGoods",
+              "cashOnDelivery"
+            ]
+          }
+        },
+        "openingHours": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/OpeningHours"
+          }
+        },
+        "children": {
+          "type": "array",
+          "description": "Locations served by this one, e.g. the depots of a hub. Only filled when includeChildren=true. One level deep: FDA 0.9.5 cannot import recursive schemas.",
+          "items": {
+            "$ref": "#/definitions/LocationSummary"
+          }
+        }
+      }
+    },
+    "LocationSummary": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "type"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "example": "LOC-NL-AMS-0042"
+        },
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "hub",
+            "depot",
+            "servicePoint",
+            "locker"
+          ]
+        },
+        "address": {
+          "$ref": "#/definitions/Address"
+        },
+        "childCount": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Number of locations served by this one; fetch them by searching around its address."
+        }
+      }
+    },
+    "OpeningHours": {
+      "type": "object",
+      "required": [
+        "dayOfWeek",
+        "slots"
+      ],
+      "properties": {
+        "dayOfWeek": {
+          "type": "string",
+          "enum": [
+            "monday",
+            "tuesday",
+            "wednesday",
+            "thursday",
+            "friday",
+            "saturday",
+            "sunday"
+          ]
+        },
+        "slots": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "open",
+              "close"
+            ],
+            "properties": {
+              "open": {
+                "type": "string",
+                "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+                "example": "08:30"
+              },
+              "close": {
+                "type": "string",
+                "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+                "example": "17:00"
+              }
+            }
+          }
+        }
+      }
+    },
+    "Problem": {
+      "type": "object",
+      "required": [
+        "title",
+        "status"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "format": "uri"
+        },
+        "title": {
+          "type": "string"
+        },
+        "status": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "instance": {
+          "type": "string"
+        },
+        "traceId": {
+          "type": "string"
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/FieldError"
+          }
+        }
+      }
+    },
+    "FieldError": {
+      "type": "object",
+      "required": [
+        "field",
+        "code"
+      ],
+      "properties": {
+        "field": {
+          "type": "string",
+          "example": "packages[0].weight.value"
+        },
+        "code": {
+          "type": "string",
+          "example": "MUST_BE_POSITIVE"
+        },
+        "message": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

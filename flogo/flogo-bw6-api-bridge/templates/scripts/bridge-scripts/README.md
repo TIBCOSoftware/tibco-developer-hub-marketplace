@@ -30,6 +30,10 @@ The reply is always `{"message": "..."}`. The scripts skip these with a warning:
 
 Flogo keeps the generated skeleton for skipped operations; the BW6 app does not expose them.
 
+The BW6 app writes `message` into the reply and, in the BW6 → Flogo bridge, `user` into the request body. When the
+schema of a bridged operation lacks that field, the scripts stop before the BW6 design (`require_bw_contract`) and
+name the operation and the field. `--only flogo` still designs and builds the Flogo app.
+
 Per bridged operation:
 
 | | Flogo | BW6 |
