@@ -17,7 +17,7 @@ metadata:
   title: 'Flogo & BW6: Better Together'
   description: >-
     TIBCO Flogo and BW6, better together: templates that bridge an API between a Flogo app and a BW6 app, in both
-    directions, in a new repository or as scripts to copy, with sample APIs and documentation.
+    directions, in a new or an existing repository or as scripts to copy, with sample APIs and documentation.
   annotations:
     backstage.io/techdocs-ref: dir:.
   tags:

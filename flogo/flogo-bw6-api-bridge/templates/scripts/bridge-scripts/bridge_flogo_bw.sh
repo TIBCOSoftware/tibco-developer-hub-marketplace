@@ -2,11 +2,13 @@
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/0-common-script-functions.sh"
 
-# Flogo -> BW6 bridge: the Flogo app exposes the API and calls the same API on the BW6 app,
-# which replies "Hello Flogo".  Run with --help for the options.
+# Flogo -> BW6 bridge: the Flogo app exposes the API and calls the same API on the BW6 app.
+# Generic mode (any API): the BW6 app replies with the request body or a sample reply.
+# Message mode: the BW6 app replies "Hello Flogo".  Run with --help for the options.
 BRIDGE_SCRIPT=$(basename "$0")
 BRIDGE_TITLE="Flogo to BW6 bridge"
-BRIDGE_FLOW="Caller -> Flogo -> BW6 -> \"Hello Flogo\" -> Flogo -> Caller"
+BRIDGE_FLOW="Caller -> Flogo -> BW6 -> Flogo -> Caller"
+BRIDGE_MESSAGE_FLOW="Caller -> Flogo -> BW6 -> \"Hello Flogo\" -> Flogo -> Caller"
 ENTRY=flogo
 FLOGO_PORT=9999
 BW_PORT=8089
@@ -43,7 +45,7 @@ if [ "$do_design" = true ]; then
   if [ "$do_flogo" = true ]; then
     echo "Designing the Flogo bridge app"
     "$BRIDGE_SCRIPTS_DIR/1-design-flogo-app.sh" bridge "$API_FILE" "$FLOGO_FILE" "$FLOGO_PORT" "$BW_APP" \
-      "http://localhost:$BW_PORT$RESOURCE_PATH" "$FLOW_LAYOUT" "$FDA_CLI"
+      "http://localhost:$BW_PORT$API_ENTRY_PATH" "$FLOW_LAYOUT" "$FDA_CLI"
   fi
 fi
 
@@ -83,13 +85,13 @@ if [ "$do_deploy" = true ]; then
   fi
   if [ "$do_flogo" = true ]; then
     echo "Deploying the Flogo bridge app (public)"
-    FLOGO_PROPS=$(jq -cn --arg name "$FLOGO_BW_URL_PROPERTY" --arg url "$BW_INTERNAL_BASE_URL$RESOURCE_PATH" '{($name): $url}')
+    FLOGO_PROPS=$(jq -cn --arg name "$FLOGO_BW_URL_PROPERTY" --arg url "$BW_INTERNAL_BASE_URL$API_ENTRY_PATH" '{($name): $url}')
     "$BRIDGE_SCRIPTS_DIR/6-deploy-flogo-app.sh" "$TP_PROFILE" "$TP_DATAPLANE" "$FLOGO_TP_ZIP" "$FLOGO_RELEASE" \
       "$FLOGO_PORT" "$ENTRY_SERVICE_PATH" public "$FLOGO_PROPS" "$DEPLOY_DIR/$FLOGO_RELEASE.env"
-    PLATFORM_URL="$(deploy_output_value "$DEPLOY_DIR/$FLOGO_RELEASE.env" PUBLIC_BASE_URL)$RESOURCE_PATH"
+    PLATFORM_URL="$(deploy_output_value "$DEPLOY_DIR/$FLOGO_RELEASE.env" PUBLIC_BASE_URL)$API_ENTRY_PATH"
   else
     platform_base=$(tp_app_public_url flogo "$FLOGO_RELEASE" "$ENTRY_SERVICE_PATH")
-    [[ -z "$platform_base" ]] || PLATFORM_URL="$platform_base$RESOURCE_PATH"
+    [[ -z "$platform_base" ]] || PLATFORM_URL="$platform_base$API_ENTRY_PATH"
   fi
 fi
 

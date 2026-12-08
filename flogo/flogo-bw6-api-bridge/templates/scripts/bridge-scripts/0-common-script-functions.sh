@@ -133,8 +133,16 @@ resolve_cli() {
 }
 
 # require_cli <label> <path>
+# On Apple silicon, macOS stops a native program that is not code-signed when it starts ("Killed: 9").
 require_cli() {
   [[ -n "$2" && -x "$2" ]] || die "$1 not found or not executable: ${2:-<empty>}"
+  if [[ $(uname -s) == Darwin && $(uname -m) == arm64 ]] && command -v codesign >/dev/null 2>&1 &&
+    file -bL "$2" 2>/dev/null | grep -q 'Mach-O.*arm64' &&
+    codesign -d "$2" 2>&1 | grep -q 'not signed at all'; then
+    die "$1 is not code-signed, so macOS stops it (Killed: 9): $2
+Use a signed build (for the Flogo design CLI: the one of the TIBCO Flogo VS Code extension,
+$HOME/.vscode/extensions/tibco.flogo-<version>/bin/flogodesign-cli), or sign this one ad hoc: codesign -s - \"$2\""
+  fi
 }
 
 # require_positive_int <name> <value>
@@ -163,14 +171,8 @@ validate_api() {
   jq -e '(.paths | type) == "object"' "$1" >/dev/null || die "API file must contain a JSON paths object: $1"
 }
 
-# parse_api <api-file>: sets API_BASENAME, API_NAME, RESOURCE_PATH and OPERATIONS.
-# The bridges cover one resource path: the first path without path parameters that has a bridged
-# operation. Every GET, POST, PUT, PATCH and DELETE operation on it is bridged when it carries the
-# request field ($REQUEST_FIELD): in the JSON body (POST, PUT, PATCH) or as a query parameter.
-# OPERATIONS holds one "<METHOD>|<operationId>|<body|query>" entry per bridged operation, in spec order.
-# Skipped operations are reported once (the orchestrator sets BRIDGE_API_REPORTED for the steps).
-parse_api() {
-  local api_ops path method op_id user_in
+# api_names <api-file>: sets API_BASENAME (file name without extension) and API_NAME (CamelCase).
+api_names() {
   API_BASENAME=$(basename "$1")
   API_BASENAME=${API_BASENAME%.*}
   API_NAME=$(printf '%s' "$API_BASENAME" |
@@ -180,6 +182,85 @@ parse_api() {
     awk '{for (i=1;i<=NF;i++) $i=toupper(substr($i,1,1)) substr($i,2)}1' |
     tr -d ' ')
   [[ -n "$API_NAME" ]] || API_NAME=Bridge
+}
+
+# bridge_load_api <api-file>: reads the API in the bridge mode BRIDGE_MODE (default auto) and sets
+# BRIDGE_MODE (message or generic), API_BASENAME, API_NAME, OPERATIONS, API_ENTRY_PATH (the path the
+# test URLs add to the base URL) and FLOGO_BW_URL_PROPERTY.
+#   message: the "Hello" demo of the message contract (see parse_api); auto picks it when every
+#            operation of the API follows that contract
+#   generic: any API; both apps implement the API of generic_api and the bridge app forwards every
+#            operation to the same operation of the other app
+bridge_load_api() {
+  api_names "$1"
+  BRIDGE_MODE=${BRIDGE_MODE:-auto}
+  case "$BRIDGE_MODE" in
+    auto)
+      if bridge_is_message_api "$1"; then BRIDGE_MODE=message; else BRIDGE_MODE=generic; fi
+      ;;
+    message|generic) ;;
+    *) die "Invalid bridge mode: $BRIDGE_MODE (expected auto, message or generic)" ;;
+  esac
+  if [[ $BRIDGE_MODE == message ]]; then
+    parse_api "$1"
+    API_ENTRY_PATH=$RESOURCE_PATH
+    FLOGO_BW_URL_PROPERTY=BW.MessageURL
+  else
+    generic_api "$1"
+    RESOURCE_PATH=""
+    API_ENTRY_PATH=""
+    FLOGO_BW_URL_PROPERTY=BW.BaseURL
+  fi
+}
+
+# bridge_is_message_api <api-file>: whether every operation of the API follows the message contract.
+bridge_is_message_api() {
+  (
+    BRIDGE_API_REPORTED=1
+    parse_api "$1"
+    total=$(jq '[.paths[]? | objects | keys[] | select(test("^(get|put|post|delete|options|head|patch|trace)$"))] | length' "$1")
+    [[ ${#OPERATIONS[@]} -eq $total ]] || exit 1
+    require_bw_contract service "$1"
+    require_bw_contract bridge "$1"
+  ) >/dev/null 2>&1
+}
+
+# generic_api <api-file>: sets BRIDGE_SPEC_JSON, the Swagger 2.0 API both apps implement (bridge_api in
+# api-bridge.jq), BRIDGE_MODEL_JSON, its operations with a sample request and the expected reply
+# (bridge_model), and OPERATIONS, one "<METHOD>|<operationId>|<path>" entry per operation.
+# Skipped operations are reported once (the orchestrator sets BRIDGE_API_REPORTED for the steps).
+generic_api() {
+  local api method op_id path
+  api=$(jq -c -L "$BRIDGE_SCRIPTS_DIR" 'include "api-bridge"; bridge_api' "$1") ||
+    die "Could not read the operations of the API definition: $1"
+  if [[ -z "${BRIDGE_API_REPORTED:-}" ]]; then
+    jq -r '.skipped[] | "Warning: skipping \(.method) \(.path): \(.reason)"' <<<"$api" >&2
+    jq -r '.notes[] | "Note: \(.)"' <<<"$api" >&2
+  fi
+  BRIDGE_SPEC_JSON=$(jq -c '.spec' <<<"$api")
+  BRIDGE_MODEL_JSON=$(jq -c -L "$BRIDGE_SCRIPTS_DIR" 'include "api-bridge"; bridge_model' <<<"$BRIDGE_SPEC_JSON") ||
+    die "Could not read the operations of the API definition: $1"
+  OPERATIONS=()
+  while IFS='|' read -r method op_id path; do
+    [[ -z "$method" ]] || OPERATIONS+=("$method|$op_id|$path")
+  done < <(jq -r '.[] | "\(.method)|\(.operationId)|\(.path)"' <<<"$BRIDGE_MODEL_JSON")
+  [[ ${#OPERATIONS[@]} -gt 0 ]] || die "The API has no operation the bridges can forward: $1"
+}
+
+# generic_spec_file <file>: writes BRIDGE_SPEC_JSON (pretty-printed) to <file>.
+generic_spec_file() {
+  jq . <<<"$BRIDGE_SPEC_JSON" >"$1" || die "Could not write the API definition to $1"
+}
+
+# parse_api <api-file>: message mode; sets RESOURCE_PATH and OPERATIONS.
+# The bridges cover one resource path: the first path without path parameters that has a bridged
+# operation. Every GET, POST, PUT, PATCH and DELETE operation on it is bridged when it carries the
+# request field ($REQUEST_FIELD): in the JSON body (POST, PUT, PATCH) or as a query parameter.
+# OPERATIONS holds one "<METHOD>|<operationId>|<body|query>" entry per bridged operation, in spec order.
+# Skipped operations are reported once (the orchestrator sets BRIDGE_API_REPORTED for the steps).
+parse_api() {
+  local api_ops path method op_id user_in
+  api_names "$1"
 
   # One "<path>|<METHOD>|<operationId>|<body|query|none|unsupported>" line per operation.
   api_ops=$(jq -r --arg field "$REQUEST_FIELD" '
@@ -229,14 +310,28 @@ parse_api() {
   esac
 }
 
-# api_operations_text: the bridged operations, e.g. "GET (user in query), POST (user in body)".
+# api_operations_text: the bridged operations, e.g. "GET (user in query), POST (user in body)" or, in
+# generic mode, "GET /pets, POST /pets".
 api_operations_text() {
   local entry method op_id user_in text=""
   for entry in "${OPERATIONS[@]}"; do
     IFS='|' read -r method op_id user_in <<<"$entry"
-    text="${text:+$text, }$method ($REQUEST_FIELD in $user_in)"
+    if [[ ${BRIDGE_MODE:-message} == generic ]]; then
+      text="${text:+$text, }$method $user_in"
+    else
+      text="${text:+$text, }$method ($REQUEST_FIELD in $user_in)"
+    fi
   done
   printf '%s' "$text"
+}
+
+# api_bridged_text: what the bridges cover, for the banners.
+api_bridged_text() {
+  if [[ ${BRIDGE_MODE:-message} == generic ]]; then
+    printf 'generic mode, %s operation(s): %s' "${#OPERATIONS[@]}" "$(api_operations_text)"
+  else
+    printf 'message mode, %s: %s' "$RESOURCE_PATH" "$(api_operations_text)"
+  fi
 }
 
 # require_bw_contract <service|bridge> <api-file>: stops before bwdesign runs when the BW6 app cannot be
@@ -315,12 +410,22 @@ fda_flow_name() {
 }
 
 # fda_query_input <fda> <flogo-file> <trigger> <flow> <query-parameter>
+# Fixes the query parameters of the handler (fda_handler_query_schema). create-api-skeleton also gives
+# the flow of an operation without a body no input, although the handler maps the query parameters to
+# it; declare them as $flow.queryParams.<name>.
+fda_query_input() {
+  fda_handler_query_schema "$@"
+  "$1" -f "$2" set-mapping-schema "$4.input" --json-schema \
+    "$(jq -cn --argjson handler "$FDA_QUERY_SCHEMA" '{type: "object", properties: {queryParams: ($handler.value | fromjson)}}')"
+}
+
+# fda_handler_query_schema <fda> <flogo-file> <trigger> <flow> [query-parameter]
 # create-api-skeleton writes the query parameter list of the handler as its schema value, which the
 # REST trigger cannot read, so $.queryParams stays empty: the designer keeps the list in fe_metadata
-# and a JSON schema in value. It also gives the flow of an operation without a body no input,
-# although the handler maps the query parameters to it; declare them as $flow.queryParams.<name>.
-fda_query_input() {
-  local fda=$1 file=$2 trigger=$3 flow=$4 param=$5 handler params handler_schema
+# and a JSON schema in value. Rebuilds the schema (adding the parameter when it is missing) and sets
+# FDA_QUERY_SCHEMA to it.
+fda_handler_query_schema() {
+  local fda=$1 file=$2 trigger=$3 flow=$4 param=${5:-} handler params handler_schema
   handler=$(jq -r --arg uri "res://flow:$flow" \
     '[.triggers[]?.handlers[]? | select(.action.settings.flowURI == $uri) | .name // empty][0] // empty' "$file")
   [[ -n "$handler" ]] || die "No REST trigger handler for the flow $flow in $file"
@@ -328,7 +433,7 @@ fda_query_input() {
     '[.triggers[]?.handlers[]? | select(.name == $handler) | .schemas.output.queryParams.fe_metadata // empty][0] // empty' "$file")
   handler_schema=$(jq -cn --arg params "$params" --arg param "$param" '
     ((try ($params | fromjson) catch []) | if type == "array" then . else [] end) as $list
-    | (if any($list[]; .parameterName? == $param) then $list
+    | (if $param == "" or any($list[]; .parameterName? == $param) then $list
        else $list + [{parameterName: $param, type: "string", repeating: "false", required: "true"}] end) as $list
     | {type: "json",
        value: ({type: "object",
@@ -339,8 +444,7 @@ fda_query_input() {
        fe_metadata: ($list | tojson)}')
   "$fda" -f "$file" set-attribute handler "$trigger.$handler.schemas.output.queryParams" "" --force \
     --jsonValue "$handler_schema"
-  "$fda" -f "$file" set-mapping-schema "$flow.input" --json-schema \
-    "$(jq -cn --argjson handler "$handler_schema" '{type: "object", properties: {queryParams: ($handler.value | fromjson)}}')"
+  FDA_QUERY_SCHEMA=$handler_schema
 }
 
 # fda_order_and_format <fda> <flogo-file> <flow> <layout> "<creation order>" "<link order>"
@@ -394,6 +498,82 @@ fda_http_reply() {
   "$fda" -f "$file" set-mapping-schema "$flow.ConfigureHTTPResponse.input" --field input --json-schema "$schema"
   "$fda" -f "$file" set-mapping-schema "$flow.ConfigureHTTPResponse.output" --field response --json-schema "$schema"
   "$fda" -f "$file" make-mapping "$flow.ConfigureHTTPResponse.input.input.mapping.body.$field" "$expr"
+}
+
+# generic_operation <index> <jq-filter> [jq-options]: the filter applied to an operation of BRIDGE_MODEL_JSON.
+generic_operation() {
+  local i=$1 filter=$2
+  shift 2
+  jq -c --argjson i "$i" "$@" ".[\$i] | $filter" <<<"$BRIDGE_MODEL_JSON"
+}
+
+# fda_generic_input <fda> <flogo-file> <trigger> <flow> <index>
+# Declares the flow input of a generic operation: $flow.body, $flow.pathParams and $flow.queryParams
+# (create-api-skeleton leaves parts of it out, e.g. the body of an operation with path parameters).
+fda_generic_input() {
+  local fda=$1 file=$2 trigger=$3 flow=$4 query_schema=null input
+  if [[ $(generic_operation "$5" 'any(.params[]; .in == "query")') == true ]]; then
+    fda_handler_query_schema "$fda" "$file" "$trigger" "$flow"
+    query_schema=$FDA_QUERY_SCHEMA
+  fi
+  input=$(jq -cn --argjson op "$(generic_operation "$5" .)" --argjson query "$query_schema" '
+    [$op.params[] | select(.in == "path")] as $path
+    | {type: "object",
+       properties: ({}
+         + (if $op.body != null then {body: $op.body.inline} else {} end)
+         + (if ($path | length) > 0 then
+              {pathParams: {type: "object",
+                            properties: ($path | map({key: .name, value: {type: "string"}}) | from_entries),
+                            required: [$path[].name]}}
+            else {} end)
+         + (if $query != null then {queryParams: ($query.value | fromjson)} else {} end))}')
+  if [[ $(jq '.properties | length' <<<"$input") -gt 0 ]]; then
+    "$fda" -f "$file" set-mapping-schema "$flow.input" --json-schema "$input"
+  fi
+}
+
+# generic_log_expression <index> <text>: mapping expression that logs <text> and the request.
+generic_log_expression() {
+  generic_operation "$1" '
+    [($text | tojson)]
+    + (if any(.params[]; .in == "path") then ["\" pathParams: \"", "coerce.toString($flow.pathParams)"] else [] end)
+    + (if any(.params[]; .in == "query") then ["\" queryParams: \"", "coerce.toString($flow.queryParams)"] else [] end)
+    + (if .body != null then ["\" body: \"", "coerce.toString($flow.body)"] else [] end)
+    | if length == 1 then "=\(.[0])" else "=string.concat(\(join(", ")))" end' --arg text "$2" | jq -r .
+}
+
+# generic_path_params_schema <index>: the pathParams schema of a REST Invoke for the operation, as the
+# designer derives it from the API spec: a JSON schema (value) and the parameter list (fe_metadata).
+generic_path_params_schema() {
+  generic_operation "$1" '
+    [.params[] | select(.in == "path")
+     | {parameterName: .name,
+        type: (if (.type | IN("integer", "long", "number")) then "number" elif .type == "boolean" then "boolean" else "string" end),
+        required: true}] as $list
+    | {type: "json",
+       value: ({type: "object", properties: ($list | map({key: .parameterName, value: {type}}) | from_entries),
+                required: [$list[].parameterName]} | tojson),
+       fe_metadata: ($list | tojson)}'
+}
+
+# fda_generic_reply <fda> <flogo-file> <flow> <trigger> <reply-schema|null> [make-mapping value and flags]
+# HTTP 200 reply of a generic operation: the body is mapped with the remaining arguments, or empty
+# when the operation has no reply schema.
+fda_generic_reply() {
+  local fda=$1 file=$2 flow=$3 trigger=$4 schema=$5
+  shift 5
+  "$fda" -f "$file" set-attribute activity "$flow.ConfigureHTTPResponse.input.trigger" "$trigger"
+  "$fda" -f "$file" set-attribute activity "$flow.ConfigureHTTPResponse.input.responsecode" "200"
+  if [[ "$schema" == null ]]; then
+    # Without a body the trigger answers {}, which a BW6 REST reference rejects for an operation
+    # without a reply schema (it expects no body); an empty string sends no body.
+    schema='{"type":"string"}'
+    set -- '=""'
+  fi
+  schema=$(jq -cn --argjson body "$schema" '{type: "object", properties: {body: $body}}')
+  "$fda" -f "$file" set-mapping-schema "$flow.ConfigureHTTPResponse.input" --field input --json-schema "$schema"
+  "$fda" -f "$file" set-mapping-schema "$flow.ConfigureHTTPResponse.output" --field response --json-schema "$schema"
+  "$fda" -f "$file" make-mapping "$flow.ConfigureHTTPResponse.input.input.mapping.body" "$@"
 }
 
 #################################
@@ -457,7 +637,7 @@ run_bwdesign() {
 # (the diagram refers to branch K as @messages.K).
 bw_pick_operations() {
   awk '
-    /<bpws:onMessage[[:space:]>]/ { tag = ""; in_tag = 1 }
+    /<bpws:onMessage([[:space:]>]|$)/ { tag = ""; in_tag = 1 }
     in_tag {
       tag = tag " " $0
       if ($0 ~ />/) {
@@ -474,11 +654,11 @@ bw_pick_operations() {
   ' "$1"
 }
 
-# bw_branch_activities <bwp> <operation>: "<kind> <name>" of every activity in the flow of the
-# onMessage branch for <operation>, in document order (the diagram refers to them by position).
+# bw_branch_activities <bwp> <K>: "<kind> <name>" of every activity in the flow of onMessage branch K
+# (0-based, see bw_pick_operations), in document order (the diagram refers to them by position).
 # kind: start, end, reply, invoke or other.
 bw_branch_activities() {
-  awk -v op="$2" '
+  awk -v k="$2" '
     function attr(t, a,   v) {
       if (!match(t, "[[:space:]]" a "=\"[^\"]*\"")) return ""
       v = substr(t, RSTART, RLENGTH)
@@ -486,18 +666,17 @@ bw_branch_activities() {
       sub(/"$/, "", v)
       return v
     }
-    !branch && /<bpws:onMessage[[:space:]>]/ { mtag = ""; in_mtag = 1 }
+    !branch && /<bpws:onMessage([[:space:]>]|$)/ { in_mtag = 1 }
     in_mtag {
-      mtag = mtag " " $0
       if ($0 ~ />/) {
         in_mtag = 0
-        if (attr(mtag, "operation") == op) branch = 1
+        if (n++ == k) branch = 1
       }
       next
     }
-    branch && !in_flow && /<bpws:flow[[:space:]>]/ { in_flow = 1; next }
+    branch && !in_flow && /<bpws:flow([[:space:]>]|$)/ { in_flow = 1; next }
     in_flow && /<\/bpws:flow>/ { exit }
-    in_flow && /<bpws:(empty|reply|invoke|extensionActivity|assign|throw|scope|flow|pick|if|while|forEach|repeatUntil|sequence)[[:space:]>]/ {
+    in_flow && /<bpws:(empty|reply|invoke|extensionActivity|assign|throw|scope|flow|pick|if|while|forEach|repeatUntil|sequence)([[:space:]>]|$)/ {
       tag = ""; in_tag = 1
     }
     in_flow && in_tag {
@@ -543,7 +722,7 @@ bw_invokes() {
       sub(/"$/, "", v)
       return v
     }
-    /<bpws:invoke[[:space:]>]/ { tag = ""; in_tag = 1 }
+    /<bpws:invoke([[:space:]>]|$)/ { tag = ""; in_tag = 1 }
     in_tag {
       tag = tag " " $0
       if ($0 ~ />/) { in_tag = 0; print attr(tag, "operation"), attr(tag, "name") }
@@ -693,10 +872,82 @@ wait_for_reply() {
 }
 
 # wait_for_api <url> <user> <timeout-seconds> [pid]: wait_for_reply for the first bridged operation.
+# In generic mode <url> is the base URL and <user> is not used.
 wait_for_api() {
-  local method op_id user_in
+  local method op_id user_in elapsed=0 response
+  if [[ ${BRIDGE_MODE:-message} == generic ]]; then
+    while [[ $elapsed -lt $3 ]]; do
+      if [[ -n "${4:-}" ]] && ! kill -0 "$4" 2>/dev/null; then
+        return 1
+      fi
+      response=$(generic_call 0 "$1" 10)
+      [[ "${response##*$'\n'}" == 200 ]] && return 0
+      sleep 2
+      elapsed=$((elapsed + 2))
+    done
+    return 1
+  fi
   IFS='|' read -r method op_id user_in <<<"${OPERATIONS[0]}"
   wait_for_reply "$method" "$user_in" "$1" "$2" "$3" "${4:-}"
+}
+
+# generic_request <index>: method, URL path and JSON body (empty without a body) of a generic
+# operation, one per line.
+generic_request() {
+  jq -r --argjson i "$1" '.[$i] | .method, .url,
+    (if .body == null then ""
+     elif .body.sample == null then (if .body.inline.type == "array" then [] else {} end) | tojson
+     else .body.sample | tojson end)' \
+    <<<"$BRIDGE_MODEL_JSON"
+}
+
+# generic_call <index> <base-url> <max-seconds>: prints the reply and, on its own last line, the HTTP status.
+generic_call() {
+  local method path body
+  { read -r method; read -r path; read -r body; } < <(generic_request "$1")
+  if [[ -n "$body" ]]; then
+    curl -s -m "$3" -w '\n%{http_code}' -X "$method" "$2$path" -H 'Content-Type: application/json' -d "$body" || true
+  else
+    curl -s -m "$3" -w '\n%{http_code}' -X "$method" "$2$path" || true
+  fi
+}
+
+# generic_curl_command <index> <base-url>: the curl command line of a generic operation.
+generic_curl_command() {
+  local method path body
+  { read -r method; read -r path; read -r body; } < <(generic_request "$1")
+  if [[ -n "$body" ]]; then
+    printf "curl -s -X %s '%s' -H 'Content-Type: application/json' -d '%s'" "$method" "$2$path" \
+      "$(printf '%s' "$body" | sed "s/'/'\\\\''/g")"
+  else
+    printf "curl -s -X %s '%s'" "$method" "$2$path"
+  fi
+}
+
+# generic_check <label> <index> <base-url>: one call of a generic operation; HTTP 200 and, when the
+# operation has a reply schema, a reply that contains the expected reply (the request body for an echo,
+# otherwise the sample reply of the called app).
+generic_check() {
+  local response code reply expected
+  response=$(generic_call "$2" "$3" 30)
+  code=${response##*$'\n'}
+  reply=${response%$'\n'*}
+  expected=$(jq -c --argjson i "$2" '.[$i].expected' <<<"$BRIDGE_MODEL_JSON")
+  echo
+  echo "$1"
+  echo "  $(generic_curl_command "$2" "$3")"
+  echo "  HTTP $code $reply"
+  if [[ "$code" != 200 ]]; then
+    echo "End-to-end test failed: expected HTTP 200" >&2
+    return 1
+  fi
+  if [[ "$expected" != null ]] &&
+    ! jq -R -s -e --argjson expected "$expected" '(try fromjson catch .) | contains($expected)' \
+      <<<"$reply" >/dev/null 2>&1; then
+    echo "End-to-end test failed: expected a reply with $expected" >&2
+    return 1
+  fi
+  echo "End-to-end test passed"
 }
 
 # call_and_check <label> <METHOD> <body|query> <url> <user> <expected-text>
@@ -717,12 +968,35 @@ call_and_check() {
   echo "End-to-end test passed"
 }
 
+# test_request_text <user> / test_reply_text <expected-text>: what the tests send and expect, for the banners.
+test_request_text() {
+  if [[ ${BRIDGE_MODE:-message} == generic ]]; then
+    echo "a sample request per operation (parameters and body from the API)"
+  else
+    echo "$REQUEST_FIELD=$1"
+  fi
+}
+
+test_reply_text() {
+  if [[ ${BRIDGE_MODE:-message} == generic ]]; then
+    echo "HTTP 200 with the request body (echo) or the sample reply of the called app"
+  else
+    echo "$1"
+  fi
+}
+
 # check_operations <label> <url> <user> <expected-text>: call_and_check for every bridged operation.
+# In generic mode <url> is the base URL, and generic_check checks each operation.
 check_operations() {
-  local entry method op_id user_in failed=0
+  local entry method op_id user_in failed=0 i=0
   for entry in "${OPERATIONS[@]}"; do
     IFS='|' read -r method op_id user_in <<<"$entry"
-    call_and_check "$1 [$method $RESOURCE_PATH]" "$method" "$user_in" "$2" "$3" "$4" || failed=$((failed + 1))
+    if [[ ${BRIDGE_MODE:-message} == generic ]]; then
+      generic_check "$1 [$method $user_in]" "$i" "$2" || failed=$((failed + 1))
+    else
+      call_and_check "$1 [$method $RESOURCE_PATH]" "$method" "$user_in" "$2" "$3" "$4" || failed=$((failed + 1))
+    fi
+    i=$((i + 1))
   done
   echo
   if [[ $failed -gt 0 ]]; then
@@ -943,8 +1217,9 @@ write_deploy_output() {
 #################################
 # Bridge orchestrators (bridge_flogo_bw.sh, bridge_bw_flogo.sh)
 #################################
-# Before bridge_parse_options the orchestrator sets BRIDGE_SCRIPT, BRIDGE_TITLE, BRIDGE_FLOW,
-# ENTRY (flogo|bw, the app the caller calls), FLOGO_PORT, BW_PORT, BW_TEST_DOMAIN and BW_APPNODE_PORT.
+# Before bridge_parse_options the orchestrator sets BRIDGE_SCRIPT, BRIDGE_TITLE, BRIDGE_FLOW (generic mode),
+# BRIDGE_MESSAGE_FLOW (message mode), ENTRY (flogo|bw, the app the caller calls), FLOGO_PORT, BW_PORT,
+# BW_TEST_DOMAIN and BW_APPNODE_PORT.
 
 # bridge_entry_label: display name of the app the caller calls.
 bridge_entry_label() {
@@ -958,9 +1233,17 @@ $BRIDGE_TITLE: $BRIDGE_FLOW
 Usage:
   $BRIDGE_SCRIPT <api-file> [bwdesign-cli] [fda-cli] [options]
 
-Bridged operations: every GET, POST, PUT, PATCH and DELETE operation of the first path without
-path parameters, when it carries "$REQUEST_FIELD" in its JSON body (POST, PUT, PATCH) or as a query
-parameter. The other operations and paths are skipped with a warning.
+Bridge modes (--mode, default auto):
+  generic   Any API: both apps implement every GET, POST, PUT, PATCH and DELETE operation of the API,
+            and the $(bridge_entry_label) app forwards each call (path and query parameters, JSON body) to the
+            same operation of the other app. The called app replies with the request body when the
+            reply has the schema of the request body, otherwise with a sample of the reply schema.
+  message   The "Hello" demo of the message contract: every GET, POST, PUT, PATCH and DELETE
+            operation of the first path without path parameters that carries "$REQUEST_FIELD" in its JSON
+            body or as a query parameter; the reply has a "message" field.
+  auto      message when every operation of the API follows the message contract, otherwise generic
+Operations the bridges cannot forward (HEAD, OPTIONS, TRACE, form data and files, non-JSON bodies, free-form
+maps, recursive schemas) are skipped with a warning; header parameters are not forwarded.
 
 Steps (design and build run by default):
   --skip-design               Do not design the apps; build, test or deploy the existing ones
@@ -974,6 +1257,7 @@ Steps (design and build run by default):
   --undeploy                  Only delete the apps and their builds from the TIBCO Platform
 
 Apps:
+  --mode <auto|generic|message>  Bridge mode (default: \$BRIDGE_MODE or auto)
   --only <flogo|bw>           Only the Flogo app or only the BW6 app (default: both)
   --output-dir <directory>    Flogo app and README directory (default: generated)
   --bw-workspace <directory>  Isolated BW Eclipse workspace (default: generated/bw-workspace)
@@ -1052,7 +1336,7 @@ bridge_parse_options() {
   while [[ $# -gt 0 ]]; do
     case "$1" in
       --bwdesign|--fda|--flogobuild|--bw-workspace|--output-dir|--build-dir|--flogo-port|--bw-port|\
-      --only|--flow-layout|--profile|--dataplane|--prefix)
+      --mode|--only|--flow-layout|--profile|--dataplane|--prefix)
         [[ $# -ge 2 ]] || die "Missing value for $1"
         arg_name=$1
         case "$arg_name" in
@@ -1064,6 +1348,7 @@ bridge_parse_options() {
           --build-dir) BUILD_DIR=$(abs_path "$2") ;;
           --flogo-port) FLOGO_PORT=$2 ;;
           --bw-port) BW_PORT=$2 ;;
+          --mode) BRIDGE_MODE=$2 ;;
           --only) ONLY=$2 ;;
           --flow-layout) FLOW_LAYOUT=$2 ;;
           --profile) TP_PROFILE=$2 ;;
@@ -1116,12 +1401,14 @@ bridge_parse_options() {
   FDA_CLI=$(resolve_cli "$FDA_CLI")
   FLOGOBUILD_CLI=$(resolve_cli "$FLOGOBUILD_CLI")
   validate_api "$API_FILE"
-  parse_api "$API_FILE"
-  if [[ $do_design == true && $do_bw == true ]]; then
+  bridge_load_api "$API_FILE"
+  if [[ $BRIDGE_MODE == message && $do_design == true && $do_bw == true ]]; then
     if [[ $ENTRY == flogo ]]; then require_bw_contract service "$API_FILE"; else require_bw_contract bridge "$API_FILE"; fi
   fi
-  # The step scripts parse the API again; parse_api reported the skipped operations already.
-  export BRIDGE_API_REPORTED=1
+  [[ $BRIDGE_MODE == generic ]] || BRIDGE_FLOW=$BRIDGE_MESSAGE_FLOW
+  # The step scripts read the API again in the same mode; bridge_load_api reported the skipped
+  # operations already.
+  export BRIDGE_MODE BRIDGE_API_REPORTED=1
 }
 
 # bridge_configuration_banner <title>
@@ -1131,7 +1418,7 @@ bridge_configuration_banner() {
   echo "$LINE"
   printf -- '---- %28s: %s\n' \
     "API definition" "$API_FILE" \
-    "Bridged operations" "$RESOURCE_PATH: $(api_operations_text)" \
+    "Bridged operations" "$(api_bridged_text)" \
     "Apps" "${ONLY:-flogo and bw}" \
     "do_design" "$do_design" \
     "do_build" "$do_build" \
@@ -1162,12 +1449,18 @@ tp_app_public_url() {
   [[ -z "$fqdn" || "$fqdn" == null ]] || printf 'https://%s%s' "$fqdn" "$3"
 }
 
-# bridge_curl_lines <url> <user> <indent>: one curl command per bridged operation.
+# bridge_curl_lines <url> <user> <indent>: one curl command per bridged operation (generic mode: <url>
+# is the base URL and <user> is not used).
 bridge_curl_lines() {
-  local entry method op_id user_in
+  local entry method op_id user_in i=0
   for entry in "${OPERATIONS[@]}"; do
     IFS='|' read -r method op_id user_in <<<"$entry"
-    printf '%s%s\n' "$3" "$(bridge_curl_command "$method" "$user_in" "$1" "$2")"
+    if [[ ${BRIDGE_MODE:-message} == generic ]]; then
+      printf '%s%s\n' "$3" "$(generic_curl_command "$i" "$1")"
+    else
+      printf '%s%s\n' "$3" "$(bridge_curl_command "$method" "$user_in" "$1" "$2")"
+    fi
+    i=$((i + 1))
   done
 }
 
@@ -1201,15 +1494,15 @@ bridge_finish() {
 
 - Flogo app: \`$FLOGO_RELEASE\`
 - BW6 app: \`$BW_RELEASE\`
-- Public endpoint: \`${PLATFORM_URL:-https://<ingress-host>$ENTRY_SERVICE_PATH$RESOURCE_PATH}\`
+- Public endpoint: \`${PLATFORM_URL:-https://<ingress-host>$ENTRY_SERVICE_PATH$API_ENTRY_PATH}\`
 
 \`\`\`bash
-$(bridge_curl_lines "${PLATFORM_URL:-https://<ingress-host>$ENTRY_SERVICE_PATH$RESOURCE_PATH}" Caller "")
+$(bridge_curl_lines "${PLATFORM_URL:-https://<ingress-host>$ENTRY_SERVICE_PATH$API_ENTRY_PATH}" Caller "")
 \`\`\`
 
 \`$BRIDGE_SCRIPT <api-file> --undeploy\` deletes them and their builds."
   if [[ $ENTRY == flogo ]]; then entry_port=$FLOGO_PORT; else entry_port=$BW_PORT; fi
-  entry_url="http://localhost:$entry_port$RESOURCE_PATH"
+  entry_url="http://localhost:$entry_port$API_ENTRY_PATH"
 
   mkdir -p "$(dirname "$README_FILE")"
   cat >"$README_FILE" <<README
@@ -1223,7 +1516,7 @@ $apps
 Flow:
 \`$BRIDGE_FLOW\`
 
-Bridged operations on \`$RESOURCE_PATH\`: $(api_operations_text)
+Bridged operations: $(api_bridged_text)
 
 Open the generated apps:
 

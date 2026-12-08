@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="480" viewBox="0 0 960 480" role="img" aria-labelledby="t d">
 <title id="t">Flogo &amp; BW6: Better Together</title>
-<desc id="d">A Flogo app and a BW6 app joined by a two-lane bridge. Requests and responses cross the bridge in both directions: Caller to Flogo to BW6 and back with Hello Flogo, then Caller to BW6 to Flogo and back with Hello BW. Below: Design, Build, Test locally, Deploy to TIBCO Platform.</desc>
+<desc id="d">A Flogo app and a BW6 app joined by a two-lane bridge. Requests and responses cross the bridge in both directions: Caller to Flogo to BW6 and back with Hello Flogo, then Caller to BW6 to Flogo and back with Hello Caller. Below: Design, Build, Test locally, Deploy to TIBCO Platform.</desc>
 <defs>
 <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0A1430"/><stop offset="1" stop-color="#15295A"/></linearGradient>
 <radialGradient id="haloF"><stop offset="0" stop-color="#19C3A6" stop-opacity=".32"/><stop offset="1" stop-color="#19C3A6" stop-opacity="0"/></radialGradient>
@@ -77,9 +77,9 @@
 <text x="480" y="218" text-anchor="middle" font-size="22" font-weight="700" fill="#1B2440">“Hello Flogo”</text>
 </g>
 <g class="bubble mv bubB">
-<rect x="405.0" y="190" width="150" height="40" rx="20" fill="#FFC86B"/>
+<rect x="384.0" y="190" width="192" height="40" rx="20" fill="#FFC86B"/>
 <path d="M472,229 L480,239 L488,229 z" fill="#FFC86B"/>
-<text x="480" y="218" text-anchor="middle" font-size="22" font-weight="700" fill="#1B2440">“Hello BW”</text>
+<text x="480" y="218" text-anchor="middle" font-size="22" font-weight="700" fill="#1B2440">“Hello Caller”</text>
 </g>
 <text class="mv dirA" x="480" y="318" text-anchor="middle" font-size="24" font-weight="700"><tspan fill="#5FE3CF">Flogo</tspan><tspan fill="#FFFFFF"> → </tspan><tspan fill="#9DB2FF">BW6</tspan></text>
 <text class="mv dirB" x="480" y="318" text-anchor="middle" font-size="24" font-weight="700"><tspan fill="#9DB2FF">BW6</tspan><tspan fill="#FFFFFF"> → </tspan><tspan fill="#5FE3CF">Flogo</tspan></text>

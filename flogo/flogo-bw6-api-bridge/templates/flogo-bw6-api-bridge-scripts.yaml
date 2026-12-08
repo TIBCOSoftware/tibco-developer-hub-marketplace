@@ -26,8 +26,8 @@ spec:
           title: API
           type: string
           description: >-
-            The OpenAPI (Swagger) API to bridge, for example bridge-message-api. The bridge covers the GET, POST,
-            PUT, PATCH and DELETE operations of its first path that have a user field.
+            The OpenAPI (Swagger) API to bridge, for example bridge-order-api. Both apps implement the API, and the
+            entry app forwards every GET, POST, PUT, PATCH and DELETE operation to the other app.
           ui:field: EntityPicker
           ui:autofocus: true
           ui:options:
@@ -137,6 +137,8 @@ spec:
           bridge-scripts/9-undeploy-apps.sh: { type: file, filePath: bridge-scripts/9-undeploy-apps.sh, regex: { regexPattern: '[\s\S]+' } }
           bridge-scripts/bridge_flogo_bw.sh: { type: file, filePath: bridge-scripts/bridge_flogo_bw.sh, regex: { regexPattern: '[\s\S]+' } }
           bridge-scripts/bridge_bw_flogo.sh: { type: file, filePath: bridge-scripts/bridge_bw_flogo.sh, regex: { regexPattern: '[\s\S]+' } }
+          bridge-scripts/api-bridge.jq: { type: file, filePath: bridge-scripts/api-bridge.jq, regex: { regexPattern: '[\s\S]+' } }
+          bridge-scripts/bw-generic-bindings.pl: { type: file, filePath: bridge-scripts/bw-generic-bindings.pl, regex: { regexPattern: '[\s\S]+' } }
 
   # Both texts set the same variables: each output text is rendered on its own.
   output:
@@ -151,7 +153,7 @@ spec:
           {%- set runMain = parameters.design or parameters.build or parameters.testLocal or parameters.deploy %}
           {%- set platformMissing = (parameters.deploy or parameters.undeploy) and not (parameters.tpProfile and parameters.tpDataplane) -%}
           **${{ 'BW6 to Flogo' if bw6ToFlogo else 'Flogo to BW6' }} API Bridge** for `${{ parameters.api }}`:
-          ${{ 'Caller → BW6 app → Flogo app → "Hello BW" → BW6 app → Caller' if bw6ToFlogo else 'Caller → Flogo app → BW6 app → "Hello Flogo" → Flogo app → Caller' }}
+          ${{ 'Caller → BW6 app → Flogo app → reply → BW6 app → Caller' if bw6ToFlogo else 'Caller → Flogo app → BW6 app → reply → Flogo app → Caller' }}
 
           Nothing is created in git. The **Setup script** tab holds the bridge scripts, the API definition and the
           settings: save it as a file and run it to create the bridge folder, then run the commands below.
@@ -231,7 +233,7 @@ spec:
 
           #### Prerequisites
 
-          - macOS or Linux with `bash`, `jq` and `curl`
+          - macOS or Linux with `bash`, `jq`, `perl` and `curl`
           {%- if parameters.design %}
           - Design: the TIBCO Flogo extension for Visual Studio Code, and TIBCO BusinessWorks 6.12 or later (`bwdesign`)
           {%- endif %}
@@ -248,8 +250,8 @@ spec:
           {%- endif %}
 
           The scripts find the CLIs in their default locations; to use other locations, set them in `bridge.conf`.
-          The [Flogo & BW6: Better Together documentation](/docs/default/system/flogo-bw6-api-bridge) describes the API
-          contract and the TIBCO Platform details.
+          The [Flogo & BW6: Better Together documentation](/docs/default/system/flogo-bw6-api-bridge) describes which
+          operations are bridged and the TIBCO Platform details.
 
       - title: Setup script
         content: |
@@ -277,6 +279,8 @@ spec:
           BRIDGE_SCRIPT=${{ 'bridge_bw_flogo.sh' if bw6ToFlogo else 'bridge_flogo_bw.sh' }}
           # API definition (${{ parameters.api }})
           API_FILE=${{ apiFile }}
+          # Bridge mode: auto (default), generic (any API) or message (the "Hello" demo)
+          # BRIDGE_MODE=generic
 
           # TIBCO Platform settings, required for --deploy and --undeploy
           TIBCOP_PROFILE="${{ parameters.tpProfile or '' }}"

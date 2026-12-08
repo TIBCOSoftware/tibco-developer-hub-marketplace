@@ -47,9 +47,8 @@ metadata:
   title: Bridge Customer API
   description: >-
     Level 2 sample API for the Flogo and BW6 API Bridge: creates and retrieves customers. Adds a path parameter, a
-    nested object, an enum, formats and error responses to the Message API. It does not follow the bridge contract
-    (user in the request, message in the reply), so the bridge scripts design only its Flogo app, with --only
-    flogo.
+    nested object, an enum, formats and error responses to the Message API. The bridge scripts
+    bridge both operations in generic mode.
   tags:
     - flogo
     - bw6
@@ -70,9 +69,8 @@ metadata:
   title: Bridge Order API
   description: >-
     Level 3 sample API for the Flogo and BW6 API Bridge: places, lists, updates and cancels orders. Adds arrays of
-    objects, query and header parameters, pagination, reusable parameters and response headers. It does not follow
-    the bridge contract (user in the request, message in the reply), so the bridge scripts design only its Flogo
-    app, with --only flogo.
+    objects, query and header parameters, pagination, reusable parameters and response headers. The bridge scripts
+    bridge all five operations in generic mode.
   tags:
     - flogo
     - bw6
@@ -94,8 +92,8 @@ metadata:
   description: >-
     Level 4 sample API for the Flogo and BW6 API Bridge: manages products and stock levels across warehouses. Adds
     API-key security, a base path, PATCH, optimistic locking with ETag and If-Match, allOf composition, maps and
-    read-only fields. It does not follow the bridge contract (user in the request, message in the reply), so the
-    bridge scripts design only its Flogo app, with --only flogo.
+    read-only fields. The bridge scripts bridge all ten operations in generic
+    mode.
   tags:
     - flogo
     - bw6
@@ -117,8 +115,8 @@ metadata:
   description: >-
     Level 5 sample API for the Flogo and BW6 API Bridge: authorizes, captures, cancels and refunds payments. Adds
     OAuth2 scopes, idempotency keys, polymorphic payment methods (discriminator), money in minor units, cursor
-    pagination and problem details. It does not follow the bridge contract (user in the request, message in the
-    reply), so the bridge scripts design only its Flogo app, with --only flogo.
+    pagination and problem details. The bridge scripts bridge all eight operations in
+    generic mode.
   tags:
     - flogo
     - bw6
@@ -140,8 +138,8 @@ metadata:
   description: >-
     Level 6 sample API for the Flogo and BW6 API Bridge: books and tracks shipments. Adds alternative security
     schemes, file upload and binary download, polymorphic tracking events, nested arrays (GeoJSON), asynchronous
-    batch jobs, webhooks and vendor extensions. It does not follow the bridge contract (user in the request,
-    message in the reply), so the bridge scripts design only its Flogo app, with --only flogo.
+    batch jobs, webhooks and vendor extensions. The bridge scripts bridge 18 of
+    its 20 operations in generic mode; they skip the file upload and the binary download.
   tags:
     - flogo
     - bw6

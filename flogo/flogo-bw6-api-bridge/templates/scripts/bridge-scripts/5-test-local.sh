@@ -28,15 +28,15 @@ esac
   die "Usage: $(basename "$0") <flogo|bw> <flogo-exe> <flogo-port> <bw-ear> <bw-port> [api-file] [expected-reply] [caller-user] [keep-running] [bwdesign-cli] [domain] [appnode-port]"
 API_FILE=$(abs_path "$API_FILE")
 validate_api "$API_FILE"
-parse_api "$API_FILE"
+bridge_load_api "$API_FILE"
 FLOGO_EXE=$(abs_path "$FLOGO_EXE")
 BW_EAR=$(abs_path "$BW_EAR")
 BWDESIGN_CLI=$(resolve_cli "$BWDESIGN_CLI")
 BW_TEST_APPSPACE=BridgeAppSpace
 BW_TEST_APPNODE=BridgeAppNode
 FLOGO_LOG="${FLOGO_EXE}.log"
-FLOGO_URL="http://localhost:$FLOGO_PORT$RESOURCE_PATH"
-BW_URL="http://localhost:$BW_PORT$RESOURCE_PATH"
+FLOGO_URL="http://localhost:$FLOGO_PORT$API_ENTRY_PATH"
+BW_URL="http://localhost:$BW_PORT$API_ENTRY_PATH"
 if [[ $ENTRY == flogo ]]; then
   ENTRY_URL=$FLOGO_URL
   FLOW_TEXT="Caller -> Flogo :$FLOGO_PORT -> BW6 :$BW_PORT -> Flogo -> Caller"
@@ -53,8 +53,8 @@ settings_banner \
   "BW6 URL" "$BW_URL" \
   "BW6 domain" "$BW_TEST_DOMAIN (AppNode port $BW_APPNODE_PORT)" \
   "Operations" "$(api_operations_text)" \
-  "Request" "$REQUEST_FIELD=$CALLER_USER" \
-  "Expected reply" "$EXPECTED_REPLY" \
+  "Request" "$(test_request_text "$CALLER_USER")" \
+  "Expected reply" "$(test_reply_text "$EXPECTED_REPLY")" \
   "Keep running" "$KEEP_RUNNING"
 
 require_cli "bwdesign CLI" "$BWDESIGN_CLI"

@@ -2,9 +2,10 @@
 
 ${{ values.description }}
 
-This repository was created by the TIBCO Developer Hub template **${{ values.templateTitle }}** for the API
-`${{ values.api }}`. It does not contain the apps themselves: it contains the scripts that generate them from the API
-definition, build them, test them on your machine and deploy them to the TIBCO Platform.
+{% if values.folder %}This folder of the repository `${{ values.destination.owner }}/${{ values.destination.repo }}` was added{% else %}This repository was created{% endif %}
+by the TIBCO Developer Hub template **${{ values.templateTitle }}** for the API `${{ values.api }}`. It does not
+contain the apps themselves: it contains the scripts that generate them from the API definition, build them, test them
+on your machine and deploy them to the TIBCO Platform.
 
 ## The bridge
 
@@ -14,18 +15,18 @@ definition, build them, test them on your machine and deploy them to the TIBCO P
 | App | Role | Local port |
 |---|---|---|
 | Flogo app `<ApiName>Flogo` | Entry app: implements the API and calls the BW6 app with the same operation | 9999 |
-| BW6 app `<ApiName>BW` | Called app: implements the same API and replies `Hello Flogo` | 8089 |
+| BW6 app `<ApiName>BW` | Called app: implements the same API and replies (see [Bridged operations](#bridged-operations)) | 8089 |
 {% else %}
 | App | Role | Local port |
 |---|---|---|
 | BW6 app `<ApiName>BWBridge` | Entry app: implements the API and calls the Flogo app with the same operation | 8091 |
-| Flogo app `<ApiName>FlogoService` | Called app: implements the same API and replies `Hello <user>` (`Hello BW`) | 9998 |
+| Flogo app `<ApiName>FlogoService` | Called app: implements the same API and replies (see [Bridged operations](#bridged-operations)) | 9998 |
 {% endif %}
 
 `<ApiName>` is the API file name in PascalCase: `${{ values.apiFile }}` gives the prefix of the app names. The scripts
 print the exact names when they start.
 
-## Repository content
+## {% if values.folder %}Folder{% else %}Repository{% endif %} content
 
 | Path | Content |
 |---|---|
@@ -38,9 +39,9 @@ print the exact names when they start.
 
 ## Prerequisites
 
-- macOS or Linux with `bash`, `jq` and `curl`
+- macOS or Linux with `bash`, `jq`, `perl` and `curl`
 - The TIBCO Flogo extension for Visual Studio Code, which provides the Flogo design CLI (`flogodesign-cli`)
-- The TIBCO Flogo app build CLI (`flogobuild`), for example unpacked into `software/` in this repository
+- The TIBCO Flogo app build CLI (`flogobuild`), for example unpacked into `software/` in this {% if values.folder %}folder{% else %}repository{% endif %}
 - TIBCO BusinessWorks 6.12 or later, with `bwdesign` (and `bwadmin` for `--test-local`)
 - For `--deploy` and `--undeploy`: the TIBCO Platform CLI (`tibcop`) with a logged-in profile, and `yq` v4
 - For a YAML API definition: `yq` v4 (`run-bridge.sh` converts it to JSON)
@@ -57,7 +58,7 @@ design CLI in the newest Flogo extension, and `flogobuild` under `software/`. Ot
 !!! note "Design, build and test the bridge"
     ```bash
     git clone <this repository>
-    cd ${{ values.destination.repo }}
+    cd ${{ values.destination.repo }}{% if values.folder %}/${{ values.folder }}{% endif %}
 
     # Design and build the Flogo app and the BW6 app
     ./run-bridge.sh
@@ -85,6 +86,7 @@ Add `--keep-running` to keep both apps running after the test.
     - `--skip-design`: build, test or deploy the apps that are already in `generated/`, for example after you change
       them in Visual Studio Code or Business Studio;
     - `--only flogo` or `--only bw`: only one of the two apps;
+    - `--mode generic` or `--mode message`: the bridge mode (see [Bridged operations](#bridged-operations));
     - `--flogo-port` and `--bw-port`: other local ports.
 
 ## Deploy to the TIBCO Platform
@@ -101,7 +103,7 @@ Add `--keep-running` to keep both apps running after the test.
 
 {% if values.direction == 'flogo-to-bw6' %}
 The BW6 app is deployed first, with a private endpoint. The Flogo app is deployed next, with a public endpoint, and
-its app property `BW.MessageURL` points at the cluster URL of the BW6 app.
+its app property `BW.BaseURL` (`BW.MessageURL` in message mode) points at the cluster URL of the BW6 app.
 {% else %}
 The Flogo app is deployed first, with a private endpoint. The BW6 app is deployed next, with a public endpoint, and
 its `FLOGO_HOST` environment variable points at the cluster host of the Flogo app.
@@ -115,18 +117,32 @@ it), and the public endpoint is `https://<ingress-host>/<prefix>/<entry-app>`. A
 
 ## Bridged operations
 
-The bridge covers one resource path of the API: the first path without path parameters. Every `GET`, `POST`,
-`PUT`, `PATCH` and `DELETE` operation on that path is bridged when it has a `user` field:
+The bridge works with any API. The scripts print the bridge mode and the bridged operations when they start.
 
-- in the JSON request body for `POST`, `PUT` and `PATCH` (`{"user": "..."}`);
-- as a query parameter otherwise (`?user=...`).
+**Generic mode** (any API): every `GET`, `POST`, `PUT`, `PATCH` and `DELETE` operation of every path is bridged.
+The entry app forwards the path parameters, the query parameters and the JSON body to the same operation of the
+called app. The called app replies with the request body when the reply has the same schema (an echo), otherwise
+with a sample of the reply schema, built from the `example`, `enum` and `default` values of the API.
 
-The reply is `{"message": "..."}`. The scripts skip the other operations and paths with a warning, and stop with an
-error when the API has no operation that follows this contract.
+Both apps implement a simplified copy of the API:
 
-The BW6 app needs these fields in the schemas of the API: `message` in the reply, and for the BW6 to Flogo bridge
-also `user` in the request body. When a bridged operation lacks one, the scripts stop before the design with an error
-that names the operation and the field. To design and build only the Flogo app, run `./run-bridge.sh --only flogo`.
+- the base path is part of every path, for example `/v2/pet`;
+- every operation replies `200` with the schema of its first `2xx` response, or with an empty body when that
+  response has no schema;
+- header and cookie parameters, security, error responses and validation constraints (including required
+  properties) are left out;
+- BW6 applies a query parameter named `fields` to the reply as a sparse fieldset (only the listed properties are
+  kept).
+
+The scripts skip these operations with a warning: `HEAD`, `OPTIONS` and `TRACE`, form data and file uploads,
+request bodies and replies that are not JSON, free-form JSON objects (maps), and schemas that refer to themselves.
+
+**Message mode** (the "Hello" demo): APIs in which every operation is on one path, carries `user` in the JSON
+body (`POST`, `PUT`, `PATCH`) or as a query parameter (`GET`, `DELETE`), and replies `{"message": "..."}`. The BW6
+app replies `Hello Flogo` and the Flogo app `Hello <user>`.
+
+By default (`auto`), the scripts use message mode when the API follows the message contract, and generic mode
+otherwise. To choose the mode, set `BRIDGE_MODE` in `bridge.conf` or pass `--mode generic` or `--mode message`.
 
 !!! info "Supported formats"
     The API definition can be Swagger 2.0 or OpenAPI 3, in JSON or YAML.

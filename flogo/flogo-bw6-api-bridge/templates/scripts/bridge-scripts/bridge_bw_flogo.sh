@@ -2,19 +2,21 @@
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/0-common-script-functions.sh"
 
-# BW6 -> Flogo bridge: the BW6 app exposes the API and calls the same API on the Flogo app, which
-# replies "Hello <user>" (BW6 sends {"user":"BW"}).  Run with --help for the options.
+# BW6 -> Flogo bridge: the BW6 app exposes the API and calls the same API on the Flogo app.
+# Generic mode (any API): the Flogo app replies with the request body or a sample reply.
+# Message mode: the Flogo app replies "Hello <user>" (BW6 forwards the caller's user).
+# Run with --help for the options.
 BRIDGE_SCRIPT=$(basename "$0")
 BRIDGE_TITLE="BW6 to Flogo bridge"
-BRIDGE_FLOW="Caller -> BW6 -> Flogo -> \"Hello BW\" -> BW6 -> Caller"
+BRIDGE_FLOW="Caller -> BW6 -> Flogo -> BW6 -> Caller"
+BRIDGE_MESSAGE_FLOW="Caller -> BW6 -> Flogo -> \"Hello <user>\" -> BW6 -> Caller"
 ENTRY=bw
 FLOGO_PORT=9998
 BW_PORT=8091
 BW_TEST_DOMAIN=${BW_TEST_DOMAIN:-BWFlogoBridgeTest}
 BW_APPNODE_PORT=${BW_APPNODE_PORT:-8096}
-BW_CALLER_NAME=BW
-EXPECTED_REPLY="Hello $BW_CALLER_NAME"
 CALLER_USER="Caller"
+EXPECTED_REPLY="Hello $CALLER_USER"
 start_e2e=$(date +%s)
 
 bridge_parse_options "$@"
@@ -44,7 +46,7 @@ if [ "$do_design" = true ]; then
   if [ "$do_bw" = true ]; then
     echo "Designing the BW6 bridge app"
     "$BRIDGE_SCRIPTS_DIR/2-design-bw-app.sh" bridge "$API_FILE" "$BW_WORKSPACE" "$BW_APP" "$BW_PORT" \
-      "$BW_CALLER_NAME" "$FLOGO_PORT" localhost "$BWDESIGN_CLI"
+      "" "$FLOGO_PORT" localhost "$BWDESIGN_CLI"
   fi
 fi
 
@@ -88,10 +90,10 @@ if [ "$do_deploy" = true ]; then
     BW_PROPS=$(jq -cn --arg name "$BW_FLOGO_HOST_TOKEN" --arg host "$FLOGO_INTERNAL_HOST" '{($name): $host}')
     "$BRIDGE_SCRIPTS_DIR/7-deploy-bwce-app.sh" "$TP_PROFILE" "$TP_DATAPLANE" "$BW_EAR" "$BW_RELEASE" \
       "$BW_PORT" "$ENTRY_SERVICE_PATH" public "$BW_PLATFORM_PROFILE" "$BW_PROPS" "$DEPLOY_DIR/$BW_RELEASE.env"
-    PLATFORM_URL="$(deploy_output_value "$DEPLOY_DIR/$BW_RELEASE.env" PUBLIC_BASE_URL)$RESOURCE_PATH"
+    PLATFORM_URL="$(deploy_output_value "$DEPLOY_DIR/$BW_RELEASE.env" PUBLIC_BASE_URL)$API_ENTRY_PATH"
   else
     platform_base=$(tp_app_public_url bwce "$BW_RELEASE" "$ENTRY_SERVICE_PATH")
-    [[ -z "$platform_base" ]] || PLATFORM_URL="$platform_base$RESOURCE_PATH"
+    [[ -z "$platform_base" ]] || PLATFORM_URL="$platform_base$API_ENTRY_PATH"
   fi
 fi
 

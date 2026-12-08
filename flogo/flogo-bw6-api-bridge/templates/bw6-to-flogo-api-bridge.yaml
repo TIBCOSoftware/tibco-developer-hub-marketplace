@@ -4,8 +4,9 @@ metadata:
   name: bw6-to-flogo-api-bridge
   title: BW6 to Flogo API Bridge
   description: >-
-    Create a repository with scripts that generate a Flogo app and a BW6 app for an API from the catalog.
-    The BW6 app implements the API and calls the Flogo app, which implements the same API.
+    Create a repository with scripts that generate a Flogo app and a BW6 app for an API from the catalog, or add the
+    scripts to an existing repository with a pull request. The BW6 app implements the API and calls the Flogo app,
+    which implements the same API.
   tags:
     - flogo
     - bw6
@@ -25,8 +26,8 @@ spec:
           title: API
           type: string
           description: >-
-            The OpenAPI (Swagger) API to bridge, for example bridge-message-api. The bridge covers the GET, POST,
-            PUT, PATCH and DELETE operations of its first path that have a user field.
+            The OpenAPI (Swagger) API to bridge, for example bridge-order-api. Both apps implement the API, and the
+            entry app forwards every GET, POST, PUT, PATCH and DELETE operation to the other app.
           ui:field: EntityPicker
           ui:autofocus: true
           ui:options:
@@ -71,8 +72,8 @@ spec:
 
     - title: TIBCO Platform (optional)
       description: >-
-        Settings for deploying the bridge with ./run-bridge.sh --deploy. They are written to bridge.conf in the
-        new repository, where you can also set them later.
+        Settings for deploying the bridge with ./run-bridge.sh --deploy. They are written to bridge.conf, where you
+        can also set them later.
       properties:
         tpProfile:
           title: tibcop profile
@@ -94,8 +95,22 @@ spec:
 
     - title: Choose a location
       required:
+        - repoChoice
         - repoUrl
       properties:
+        repoChoice:
+          title: Repository
+          type: string
+          description: >-
+            Create a new repository for the bridge, or add the bridge to a folder in a repository you already have
+          default: new
+          enum:
+            - new
+            - existing
+          enumNames:
+            - Create a new repository
+            - Add to an existing repository, with a pull request
+          ui:widget: radio
         repoUrl:
           title: Repository Location
           type: string
@@ -103,6 +118,22 @@ spec:
           ui:options:
             allowedHosts:
               - github.com
+      dependencies:
+        repoChoice:
+          oneOf:
+            - properties:
+                repoChoice:
+                  const: new
+            - properties:
+                repoChoice:
+                  const: existing
+                targetPath:
+                  title: Folder
+                  type: string
+                  description: >-
+                    The folder for the bridge in the existing repository, for example bridges/my-bridge. Leave it empty
+                    to use the name of the bridge. The pull request overwrites files with the same name in this folder.
+                  pattern: '^[A-Za-z0-9_-][A-Za-z0-9._-]*(/[A-Za-z0-9_-][A-Za-z0-9._-]*)*$'
 
   steps:
     - id: fetch-api
@@ -123,13 +154,14 @@ spec:
           owner: ${{ parameters.owner }}
           system: ${{ parameters.system }}
           destination: ${{ parameters.repoUrl | parseRepoUrl }}
+          folder: ${{ (parameters.targetPath or parameters.name) if parameters.repoChoice == 'existing' else '' }}
           api: ${{ parameters.api }}
           apiFile: api/${{ parameters.api | parseEntityRef | pick('name') }}.${{ 'json' if ((steps['fetch-api'].output.entity.spec.definition or '{') | trim | first) == '{' else 'yaml' }}
           templateTitle: BW6 to Flogo API Bridge
           direction: bw6-to-flogo
           directionTitle: BW6 to Flogo
           bridgeScript: bridge_bw_flogo.sh
-          flow: Caller -> BW6 app -> Flogo app -> "Hello BW" -> BW6 app -> Caller
+          flow: Caller -> BW6 app -> Flogo app -> reply -> BW6 app -> Caller
           tpProfile: ${{ parameters.tpProfile }}
           tpDataplane: ${{ parameters.tpDataplane }}
           namePrefix: ${{ parameters.namePrefix }}
@@ -150,23 +182,82 @@ spec:
 
     - id: publish
       name: Publish
+      if: ${{ parameters.repoChoice != 'existing' }}
       action: publish:github
       input:
         description: ${{ parameters.description }}
         repoUrl: ${{ parameters.repoUrl }}
         defaultBranch: main
 
+    - id: pull-request
+      name: Open a pull request
+      if: ${{ parameters.repoChoice == 'existing' }}
+      action: publish:github:pull-request
+      input:
+        repoUrl: ${{ parameters.repoUrl }}
+        branchName: api-bridge/${{ parameters.name }}
+        targetPath: ${{ parameters.targetPath or parameters.name }}
+        title: Add the BW6 to Flogo API Bridge ${{ parameters.name }}
+        commitMessage: Add the BW6 to Flogo API Bridge ${{ parameters.name }}
+        description: |-
+          Adds the BW6 to Flogo API Bridge `${{ parameters.name }}` for the API `${{ parameters.api }}` to the folder `${{ parameters.targetPath or parameters.name }}`.
+
+          Created by the TIBCO Developer Hub template **BW6 to Flogo API Bridge**. After the merge, the component `${{ parameters.name }}` appears in the TIBCO Developer Hub catalog. See `README.md` in the folder to run the bridge.
+        update: true
+
     - id: register
       name: Register
+      if: ${{ parameters.repoChoice != 'existing' }}
       action: catalog:register
       input:
         repoContentsUrl: ${{ steps.publish.output.repoContentsUrl }}
         catalogInfoPath: "/catalog-info.yaml"
 
+    # The catalog-info.yaml reaches the target branch when the pull request is merged. The location is registered
+    # now and the catalog picks up the component on its first refresh after the merge.
+    - id: register-existing
+      name: Register
+      if: ${{ parameters.repoChoice == 'existing' }}
+      action: catalog:register
+      input:
+        catalogInfoUrl: ${{ 'https://' + (parameters.repoUrl | parseRepoUrl).host + '/' + (parameters.repoUrl | parseRepoUrl).owner + '/' + (parameters.repoUrl | parseRepoUrl).repo + '/blob/' + steps['pull-request'].output.targetBranchName + '/' + (parameters.targetPath or parameters.name) + '/catalog-info.yaml' }}
+        optional: true
+
   output:
     links:
       - title: Repository
         url: ${{ steps.publish.output.remoteUrl }}
+      - title: Pull request
+        icon: github
+        url: ${{ steps['pull-request'].output.remoteUrl }}
       - title: Open in catalog
         icon: catalog
         entityRef: ${{ steps.register.output.entityRef }}
+    text:
+      - title: Next steps
+        default: true
+        content: |-
+          {%- set repo = parameters.repoUrl | parseRepoUrl %}
+          {%- set folder = parameters.targetPath or parameters.name %}
+          {%- if parameters.repoChoice == 'existing' -%}
+          The pull request adds the bridge `${{ parameters.name }}` to the folder `${{ folder }}` of `${{ repo.owner }}/${{ repo.repo }}`.
+          Review and merge it: the component `${{ parameters.name }}` appears in the catalog shortly after the merge.
+
+          Then run the bridge in the folder:
+
+          ```bash
+          git clone https://${{ repo.host }}/${{ repo.owner }}/${{ repo.repo }}.git
+          cd ${{ repo.repo }}/${{ folder }}
+          ./run-bridge.sh
+          ```
+          {%- else -%}
+          The bridge `${{ parameters.name }}` is in the new repository `${{ repo.owner }}/${{ repo.repo }}` and in the catalog. Run it:
+
+          ```bash
+          git clone https://${{ repo.host }}/${{ repo.owner }}/${{ repo.repo }}.git
+          cd ${{ repo.repo }}
+          ./run-bridge.sh
+          ```
+          {%- endif %}
+
+          `./run-bridge.sh --help` lists all the options, and the documentation of the component explains them.

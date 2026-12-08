@@ -43,6 +43,7 @@ esac
 [[ -z "${FLOGOBUILD_CLI:-}" ]] || export FLOGOBUILD_CLI
 
 options=()
+[[ -z "${BRIDGE_MODE:-}" ]] || options+=(--mode "$BRIDGE_MODE")
 [[ -z "${TIBCOP_PROFILE:-}" ]] || options+=(--profile "$TIBCOP_PROFILE")
 [[ -z "${TIBCOP_DATAPLANE:-}" ]] || options+=(--dataplane "$TIBCOP_DATAPLANE")
 [[ -z "${NAME_PREFIX:-}" ]] || options+=(--prefix "$NAME_PREFIX")

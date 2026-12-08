@@ -14,20 +14,28 @@ before it.
 | `bridge-payment-api` | 5: very complex | 6 / 8 | 22 | OAuth2 with scopes per operation, `Idempotency-Key`, polymorphism (`discriminator` with `allOf` subtypes), money in minor units (`int64`), 202, 402 and 429 with `Retry-After`, cursor paging, action sub-resources (capture, cancel, refund) |
 | `bridge-logistics-api` | 6: extreme | 14 / 20 | 45 | OAuth2 or an API key, multipart file upload, binary downloads (PDF, PNG), polymorphic tracking events, nested GeoJSON arrays, asynchronous batch jobs (202 with `Location`), webhooks, `x-` vendor extensions |
 
-## Which sample APIs bridge end to end
+## How the sample APIs bridge
 
-The bridges send `{"user": "..."}` and reply `{"message": "..."}` (see
-[The API contract](index.md#the-api-contract)). Only the two Message APIs follow that contract.
+All seven sample APIs bridge in both directions: the scripts design and build both apps, and the local test calls
+every bridged operation through the bridge. The scripts choose the bridge mode from the API (see
+[Which operations are bridged](index.md#which-operations-are-bridged)):
 
-| | `bridge-message-api`, `bridge-message-methods-api` | The other five |
-|---|---|---|
-| Flogo app (`--only flogo`) | ✓ | ✓ Designed and built, with one flow per operation. Only the `POST` of the first path is bridged, with the `{"user": "..."}` sample payload instead of the schema of the API. |
-| BW6 app | ✓ | ✗ The scripts stop before the design, with an error that names the missing field |
-| Local test and TIBCO Platform deployment | ✓ | ✗ They need both apps |
+| API | Mode | Bridged operations | Called app replies |
+|---|---|---|---|
+| `bridge-message-api`, `bridge-message-methods-api` | message | 1 and 5 | `{"message": "Hello Flogo"}` or `{"message": "Hello <user>"}` |
+| `bridge-customer-api` | generic | 2 of 2 | A sample of the reply schema |
+| `bridge-order-api` | generic | 5 of 5 | A sample of the reply schema; an empty body for the `204` of `DELETE` |
+| `bridge-inventory-api` | generic | 10 of 10 | A sample of the reply schema; an empty body for the `204` of `DELETE` |
+| `bridge-payment-api` | generic | 8 of 8 | A sample of the reply schema |
+| `bridge-logistics-api` | generic | 18 of 20 | A sample of the reply schema, the request body, or an empty body; the document upload (multipart) and the label download (PDF, PNG) are skipped |
 
-!!! tip "See how Flogo implements a complex API"
-    Run a bridge template with one of the other five APIs, then run `./run-bridge.sh --only flogo`. The Flogo app
-    implements every operation of the API as a flow that you can open in Visual Studio Code.
+With `--mode generic`, the two Message APIs also bridge in generic mode: the called app then echoes the
+`{"user": "..."}` request or replies with a sample `{"message": "string"}`.
+
+!!! tip "See how Flogo and BW6 implement a complex API"
+    Run a bridge template with the Logistics API. The Flogo app implements every operation as a flow that you can
+    open in Visual Studio Code, and the BW6 app every operation as a branch of one process in TIBCO Business
+    Studio.
 
 ## Notes for your own APIs
 

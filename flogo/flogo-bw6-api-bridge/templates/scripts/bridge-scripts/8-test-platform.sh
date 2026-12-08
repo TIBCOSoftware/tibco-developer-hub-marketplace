@@ -17,14 +17,14 @@ command -v curl >/dev/null 2>&1 || die "The platform test needs curl"
 require_positive_int "Timeout" "$TIMEOUT"
 API_FILE=$(abs_path "$API_FILE")
 validate_api "$API_FILE"
-parse_api "$API_FILE"
+bridge_load_api "$API_FILE"
 
 step_banner "Testing the bridge on the TIBCO Platform"
 settings_banner \
   "URL" "$URL" \
   "Operations" "$(api_operations_text)" \
-  "Request" "$REQUEST_FIELD=$CALLER_USER" \
-  "Expected reply" "$EXPECTED_REPLY" \
+  "Request" "$(test_request_text "$CALLER_USER")" \
+  "Expected reply" "$(test_reply_text "$EXPECTED_REPLY")" \
   "Timeout" "${TIMEOUT}s"
 
 # The ingress route and the called app can need a moment after the deployment.

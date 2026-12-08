@@ -2,7 +2,8 @@
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/0-common-script-functions.sh"
 
-# Builds the Flogo app with the Flogo app build CLI (flogobuild).
+# Builds the Flogo app with the Flogo app build CLI (flogobuild). -f works with 1.0.x and 1.1.x
+# (-a is 1.1.x only).
 #   target "local":    native executable <build-dir>/<App> (for the local test)
 #   target "platform": TIBCO Platform deployment zip <build-dir>/platform/<App>/<App>.zip
 #   target "all":      both
@@ -44,7 +45,7 @@ if [[ $TARGET != platform ]]; then
   echo "Building the Flogo executable"
   mkdir -p "$BUILD_DIR"
   rm -f "$FLOGO_EXE"
-  "$FLOGOBUILD_CLI" build-exe -a "$FLOGO_FILE" -o "$BUILD_DIR"
+  "$FLOGOBUILD_CLI" build-exe -f "$FLOGO_FILE" -o "$BUILD_DIR"
   [[ -f "$FLOGO_EXE" ]] || die "flogobuild did not create $FLOGO_EXE"
   chmod +x "$FLOGO_EXE"
   echo "-- Built $FLOGO_EXE"
@@ -56,7 +57,7 @@ if [[ $TARGET != local ]]; then
   echo "Building the TIBCO Platform deployment zip"
   rm -rf "$TP_DIR"
   mkdir -p "$TP_DIR"
-  "$FLOGOBUILD_CLI" build-tp-deployment -a "$FLOGO_FILE" -b "$TP_BUILD_NAME" -o "$TP_DIR" -z "$(basename "$TP_ZIP")"
+  "$FLOGOBUILD_CLI" build-tp-deployment -f "$FLOGO_FILE" -b "$TP_BUILD_NAME" -o "$TP_DIR" -z "$(basename "$TP_ZIP")"
   [[ -f "$TP_ZIP" ]] || die "flogobuild did not create $TP_ZIP"
   echo "-- Built $TP_ZIP"
 fi

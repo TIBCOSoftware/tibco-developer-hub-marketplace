@@ -2,8 +2,9 @@
 
 ${{ values.description }}
 
-This repository was created by the TIBCO Developer Hub template **${{ values.templateTitle }}**. It contains scripts
-that generate a Flogo app and a BusinessWorks 6 (BW6) app for the API `${{ values.api }}`:
+{% if values.folder %}This folder was added{% else %}This repository was created{% endif %} by the TIBCO Developer Hub
+template **${{ values.templateTitle }}**. It contains scripts that generate a Flogo app and a BusinessWorks 6 (BW6)
+app for the API `${{ values.api }}`:
 
 `${{ values.flow }}`
 
