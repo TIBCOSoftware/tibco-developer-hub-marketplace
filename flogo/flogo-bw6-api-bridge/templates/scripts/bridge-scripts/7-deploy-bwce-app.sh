@@ -51,16 +51,35 @@ jq -e 'type == "object"' >/dev/null 2>&1 <<<"$APP_PROPS" || die "App properties 
 tibcop refresh-token --profile "$profile" >/dev/null
 tp_ensure_bwce_version "$profile" "$dataplane" "$BWCE_VERSION" "$BWCE_BASE_IMAGE_TAG"
 
+# bwce_build_ids: prints the IDs of the BW6 builds on the dataplane, one per line.
+bwce_build_ids() {
+  tibcop bwce:list-builds --profile "$profile" --dataplane-name "$dataplane" --json 2>/dev/null |
+    jq -r '(if type == "object" then .buildInfo else . end)[]? | .buildId // empty' 2>/dev/null || true
+}
+
 echo "Creating the BW6 build from $(basename "$BW_EAR")"
+builds_before=$(bwce_build_ids)
+build_log=$(mktemp "${TMPDIR:-/tmp}/bwce-create-build.XXXXXX")
+trap 'rm -f "$build_log"' EXIT
+# tibcop 1.22 prints no JSON and exits 1 even when bwce:create-build succeeds, and exits 0 on some
+# failures, so the build ID comes from the "Build <id> Created successfully!" line on stderr (or from
+# the JSON of other tibcop versions) and the exit status is ignored. The command is never repeated,
+# as every run creates another build.
 build_output=$(tibcop bwce:create-build "$BW_EAR" --bwce-version "$BWCE_VERSION" \
-  --base-image-tag "$BWCE_BASE_IMAGE_TAG" --profile "$profile" --dataplane-name "$dataplane" --json 2>/dev/null || true)
-build_id=$(jq -r 'if type == "object" then .buildId // empty else . end' <<<"$build_output" 2>/dev/null || true)
+  --base-image-tag "$BWCE_BASE_IMAGE_TAG" --profile "$profile" --dataplane-name "$dataplane" --json \
+  2>"$build_log" || true)
+build_id=$(jq -r 'if type == "object" then .buildId // empty else empty end' <<<"$build_output" 2>/dev/null || true)
+[[ -n "$build_id" ]] || build_id=$(sed $'s/\x1b\\[[0-9;]*[A-Za-z]//g' "$build_log" |
+  sed -n 's/.*Build \([0-9A-Za-z-]*\) [Cc]reated successfully.*/\1/p' | tail -1)
 if [[ -z "$build_id" ]]; then
-  # bwce:create-build exits 0 without output when the build fails; --debug shows the reason
-  # (and the access token, which is left out).
-  tibcop bwce:create-build "$BW_EAR" --bwce-version "$BWCE_VERSION" --base-image-tag "$BWCE_BASE_IMAGE_TAG" \
-    --profile "$profile" --dataplane-name "$dataplane" --debug 2>&1 | grep -iv 'token' | tail -20 >&2 || true
-  die "tibcop bwce:create-build returned no buildId"
+  # Other output: use the build that is new on the dataplane, when there is exactly one.
+  new_builds=$(comm -13 <(sort <<<"$builds_before") <(bwce_build_ids | sort) | grep -v '^$' || true)
+  [[ -z "$new_builds" || "$new_builds" == *$'\n'* ]] || build_id="$new_builds"
+fi
+if [[ -z "$build_id" ]]; then
+  echo "tibcop bwce:create-build output:" >&2
+  { cat "$build_log"; printf '%s\n' "$build_output"; } | grep -iv 'token' | grep -v '^[[:space:]]*$' | tail -20 >&2 || true
+  die "tibcop bwce:create-build reported no build ID (its output is above)"
 fi
 echo "Created build $build_id"
 

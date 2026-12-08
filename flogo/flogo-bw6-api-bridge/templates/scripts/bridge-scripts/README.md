@@ -190,6 +190,9 @@ Notes:
   port in the helm values.
 - The platform rejects a second import of the same Flogo zip ("already exists"). The deploy step then reuses that
   build.
+- `tibcop bwce:create-build --json` (tibcop 1.22) prints no JSON and exits 1 even when the build is created. The
+  deploy step reads the build ID from its "Build `<id>` Created successfully!" line and runs the command only
+  once, because every run creates another build. When it fails, the step shows the tibcop output with the reason.
 - The BW6 runtime version and base image are `BWCE_VERSION` and `BWCE_BASE_IMAGE_TAG` in
   `0-common-script-functions.sh`. On a new dataplane that has not provisioned that version yet, the deploy step
   provisions it (`tibcop bwce:provision-bwceversion`); `bwce:create-build --auto-provision` does not do this.
