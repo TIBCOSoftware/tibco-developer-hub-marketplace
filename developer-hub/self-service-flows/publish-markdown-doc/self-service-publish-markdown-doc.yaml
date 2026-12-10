@@ -56,6 +56,23 @@ spec:
             # My Document
 
             Replace this with your content.
+
+            ## Diagrams
+
+            Mermaid code blocks render as diagrams in the Developer Hub, for
+            example this BW process flow:
+
+            ```mermaid
+            flowchart LR
+                Start --> RequestRequiresToken
+                RequestRequiresToken -- otherwise --> WriteToLog1["WriteToLog-1"]
+                RequestRequiresToken -- xpath --> ExtractToken["Extract Token"]
+                ExtractToken -- xpath --> ValidateResource
+                ExtractToken -- otherwise --> WriteToLog
+                WriteToLog1 --> End
+                ValidateResource --> End
+                WriteToLog --> End
+            ```
         owner:
           title: Owner
           type: string
